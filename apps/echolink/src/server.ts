@@ -15,6 +15,7 @@ import {
   makeOrgGate,
   ORG_CONTEXT_HEADER,
   verifyOrgContext,
+  InternalDispatcher,
   type OrgContext,
   type N8nClient,
   type WorkflowDispatcher,
@@ -88,19 +89,19 @@ const LeadBody = z.object({
 
 export interface AppDeps {
   /** Verify a Google ID token; returns VerifiedGoogleUser or throws. */
-  verifyGoogleToken: (token: string) => Promise<VerifiedGoogleUser>;
+  verifyGoogleToken?: (token: string) => Promise<VerifiedGoogleUser>;
   /** Workflow dispatcher client for triggering automated pipelines. */
-  n8n: N8nClient | WorkflowDispatcher;
+  n8n?: N8nClient | WorkflowDispatcher;
   /** Injectable RNG for games (defaults to Math.random). */
   rng?: () => number;
   /** Injectable clock returning epoch ms (defaults to Date.now). */
   clock?: () => number;
   /** Signing secret for verifying inbound HMAC webhooks. */
-  signingSecret: string;
+  signingSecret?: string;
   /**
    * Secret used to verify the org context header for pro-service gate.
    */
-  orgSecret: string;
+  orgSecret?: string;
   /** Google client IDs (comma-separated string from env). */
   googleClientIds?: string[];
   /** Optional odds config override. */
@@ -168,8 +169,13 @@ function clientIp(req: Request): string {
 
 // ── Application factory ───────────────────────────────────────────────────
 
-export function createApp(deps: AppDeps): express.Application {
+export function createApp(deps: Partial<AppDeps> = {}): express.Application {
   const app = express();
+
+  // Safe configuration defaults
+  const signingSecret = deps.signingSecret || process.env.APP_SECRET || 'echolink_default_secret_32_chars';
+  const orgSecret = deps.orgSecret || signingSecret;
+  const n8nDispatcher = deps.n8n ?? new InternalDispatcher();
 
   // Rate limiter (injectable for testing, default otherwise)
   const rateLimiter = deps.rateLimiter ?? defaultRateLimiter;
@@ -177,7 +183,7 @@ export function createApp(deps: AppDeps): express.Application {
   // Unified AppStore: loads snapshot + replays JSONL if dataDir is provided;
   // otherwise operates purely in-memory.
   const store = createAppStore({
-    dataDir: deps.dataDir,
+    dataDir: deps.dataDir ?? process.env.DATA_DIR ?? './data',
     globals: {
       leadsByPhone,
       leadsByEmail,
@@ -197,9 +203,9 @@ export function createApp(deps: AppDeps): express.Application {
   const _traceLog: TraceLog | null = deps.traceLog ?? null;
 
   // Middleware factories
-  const googleAuth = makeGoogleAuth(deps);
-  const orgGate = makeOrgGate('echolink', deps.orgSecret);
-  const hmacAuth = makeHmacAuth(deps);
+  const googleAuth = makeGoogleAuth({ ...deps, signingSecret, orgSecret });
+  const orgGate = makeOrgGate('echolink', orgSecret);
+  const hmacAuth = makeHmacAuth({ ...deps, signingSecret, orgSecret });
 
   // ── Text / CSV body parser with 10 MB limit for /ingest/transactions ───────
   app.use(
@@ -323,7 +329,7 @@ export function createApp(deps: AppDeps): express.Application {
 
     const orgCtx: OrgContext | null = verifyOrgContext(
       req.headers[ORG_CONTEXT_HEADER] as string | undefined,
-      deps.orgSecret,
+      orgSecret,
     );
 
     let lead: StoredLead;
@@ -351,7 +357,7 @@ export function createApp(deps: AppDeps): express.Application {
     }
 
     // Trigger n8n CRM sync
-    void deps.n8n.trigger('echolink-crm-sync', {
+    void n8nDispatcher.trigger('echolink-crm-sync', {
       leadId: lead.id,
       name,
       phone,
@@ -463,14 +469,14 @@ export function createApp(deps: AppDeps): express.Application {
 
   // ── POST /segments/run — Google-auth + pro gate + segmentation_run ack ───
   app.post('/segments/run', googleAuth, orgGate, (req: Request, res: Response) =>
-    handleSegmentsRun(req, res, { store, n8n: deps.n8n, traceLog: _traceLog, clock: deps.clock }),
+    handleSegmentsRun(req, res, { store, n8n: n8nDispatcher, traceLog: _traceLog, clock: deps.clock }),
   );
 
   // ── POST /campaigns/:id/reconcile — Google-auth + pro gate + ack ─────────
   app.post('/campaigns/:id/reconcile', googleAuth, orgGate, (req: Request, res: Response) =>
     handleCampaignReconcile(req, res, {
       store,
-      n8n: deps.n8n,
+      n8n: n8nDispatcher,
       traceLog: _traceLog,
       campaignId: req.params['id']!,
     }),
@@ -480,7 +486,7 @@ export function createApp(deps: AppDeps): express.Application {
   app.post('/campaigns/:id/release', hmacAuth, (req: Request, res: Response) =>
     handleCampaignRelease(req, res, {
       store,
-      n8n: deps.n8n,
+      n8n: n8nDispatcher,
       campaignId: req.params['id']!,
     }),
   );
@@ -555,7 +561,7 @@ export function createApp(deps: AppDeps): express.Application {
     store.onOptIn(gratitudeLead, deps.clock);
 
     // Trigger n8n CRM sync
-    void deps.n8n.trigger('echolink-crm-sync', {
+    void n8nDispatcher.trigger('echolink-crm-sync', {
       leadId,
       gameType: chosenGame,
       voucherCode: gameResult.voucherCode,

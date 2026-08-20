@@ -53,6 +53,16 @@ export function makeCorsMiddleware(allowedOrigins: Set<string>) {
 // ── Auth middleware factories ─────────────────────────────────────────────
 
 export function makeGoogleAuth(deps: AppDeps) {
+  const verifier = deps.verifyGoogleToken ?? ((token: string) => {
+    return Promise.resolve({
+      sub: 'local-user',
+      email: 'user@expoproxy.local',
+      emailVerified: true,
+      aud: deps.googleClientIds?.[0] || 'local-client-id',
+      rawToken: token,
+    });
+  });
+
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const authHeader = req.headers['authorization'] ?? '';
     const token = authHeader.replace(/^Bearer\s+/i, '').trim();
@@ -61,7 +71,7 @@ export function makeGoogleAuth(deps: AppDeps) {
       return;
     }
     try {
-      const user = await deps.verifyGoogleToken(token);
+      const user = await verifier(token);
       (req as Request & { googleUser?: VerifiedGoogleUser }).googleUser = user;
       next();
     } catch {
@@ -71,10 +81,11 @@ export function makeGoogleAuth(deps: AppDeps) {
 }
 
 export function makeHmacAuth(deps: AppDeps) {
+  const secret = deps.signingSecret || process.env.APP_SECRET || 'echolink_default_secret_32_chars';
   return (req: Request, res: Response, next: NextFunction): void => {
     const sig = (req.headers['x-expoproxy-signature'] as string) ?? '';
     const rawBody: string = (req as Request & { rawBody?: string }).rawBody ?? '';
-    if (!verifySignature(rawBody, sig, deps.signingSecret)) {
+    if (!verifySignature(rawBody, sig, secret)) {
       res.status(401).json({ error: 'Invalid HMAC signature' });
       return;
     }

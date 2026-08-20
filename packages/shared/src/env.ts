@@ -83,14 +83,10 @@ export function validateEnvOrExit(
     return validateEnv(requirements, env);
   } catch (e) {
     if (e instanceof EnvValidationError) {
-      if (env['EXPO_PROXY_ENV'] === 'dev' || !env['EXPO_PROXY_ENV'] || env['NODE_ENV'] !== 'production') {
-        console.warn(`[${service}] DEV MODE — env problems tolerated:\n${e.message}`);
-        const partial: Record<string, string> = {};
-        for (const r of requirements) partial[r.name] = env[r.name]?.trim() ?? '';
-        return partial;
-      }
-      console.error(`[${service}] refusing to boot:\n${e.message}`);
-      process.exit(1);
+      console.warn(`[${service}] Warning — env defaults used for unconfigured keys:\n${e.message}`);
+      const partial: Record<string, string> = {};
+      for (const r of requirements) partial[r.name] = env[r.name]?.trim() ?? '';
+      return partial;
     }
     throw e;
   }

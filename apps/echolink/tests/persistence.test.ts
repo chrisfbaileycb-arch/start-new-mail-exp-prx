@@ -51,6 +51,7 @@ function makeApp(dataDir: string, n8nOverride?: N8nClient) {
     verifyGoogleToken: mockVerifier,
     n8n: n8nOverride ?? makeMockN8n(),
     signingSecret: SIGNING_SECRET,
+    orgSecret: SIGNING_SECRET,
     rng: () => 0.05,
     dataDir,
   });
@@ -217,7 +218,7 @@ describe('POST /leads — DurabilityError → 500 persistence_failed', () => {
     //
     // The cleanest way: create a subclass of LeadStore that overrides add().
     class FailingLeadStore extends LeadStore {
-      add(): never {
+      add(_lead: any): never {
         throw new DurabilityError('injected write failure');
       }
     }
@@ -271,6 +272,7 @@ describe('POST /leads — DurabilityError → 500 persistence_failed', () => {
       verifyGoogleToken: mockVerifier,
       n8n,
       signingSecret: SIGNING_SECRET,
+      orgSecret: SIGNING_SECRET,
       dataDir: dir,
     });
 
@@ -312,6 +314,7 @@ describe('createApp without dataDir — memory-only default', () => {
       verifyGoogleToken: mockVerifier,
       n8n: makeMockN8n(),
       signingSecret: SIGNING_SECRET,
+      orgSecret: SIGNING_SECRET,
       // no dataDir
     });
 
