@@ -751,58 +751,153 @@ export function renderDashboardHtml(): string {
       </section>
 
       <!-- ========================================================================= -->
-      <!-- TAB 6: AI MARKETING CO-PILOT -->
+      <!-- TAB 6: AI MULTI-TURN GEMINI CO-PILOT CHATBOT & TAILORED ROLES -->
       <!-- ========================================================================= -->
       <section id="tab-copilot" class="tab-content hidden space-y-6">
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-sm space-y-6">
           
-          <div class="flex items-center gap-2.5 border-b border-brand-border/60 pb-5">
-            <span class="w-9 h-9 rounded-xl bg-amber-100 text-brand-clay flex items-center justify-center text-lg font-bold">🤖</span>
-            <div>
-              <h2 class="font-heading text-xl sm:text-2xl font-bold text-brand-dark">AI Marketing Co-Pilot Assistant</h2>
-              <p class="text-xs text-brand-muted mt-0.5">Strategize, draft industry weekly campaigns, and calculate customer retention optimizations.</p>
+          <!-- Header with Role & Model Selection -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-brand-border/60 pb-5">
+            <div class="flex items-center gap-3">
+              <span id="activeRoleAvatar" class="w-10 h-10 rounded-2xl bg-amber-100 text-brand-clay flex items-center justify-center text-xl font-bold shadow-xs">🎯</span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="activeRoleTitle" class="font-heading text-xl sm:text-2xl font-bold text-brand-dark">Growth Marketing Strategist</h2>
+                  <span id="activeModelBadge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-brand-clay text-[11px] font-bold border border-amber-200 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-brand-amber animate-pulse"></span>
+                    gemini-3.5-flash
+                  </span>
+                </div>
+                <p id="activeRoleTagline" class="text-xs text-brand-muted mt-0.5">Weekly broadcast playbooks, flash sales, video hook ideas & segmented offers.</p>
+              </div>
+            </div>
+
+            <!-- Role and Model Quick Controls -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center gap-1.5 bg-brand-sand/80 p-1 rounded-2xl border border-brand-border text-xs">
+                <span class="text-[11px] font-bold text-brand-muted px-2">Model:</span>
+                <select id="copilotModelSelect" onchange="onModelSelectChange()" class="px-2.5 py-1 rounded-xl bg-white border border-brand-border text-xs font-semibold text-brand-dark focus:outline-none focus:ring-1 focus:ring-brand-amber">
+                  <option value="auto">⚡ Auto (Role-Optimized)</option>
+                  <option value="gemini-3.5-flash">gemini-3.5-flash (General Tasks)</option>
+                  <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Complex Tasks)</option>
+                  <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Fast Tasks)</option>
+                </select>
+              </div>
+
+              <button onclick="clearChatThread()" class="px-3 py-1.5 rounded-xl bg-white border border-brand-border hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-brand-muted transition-all flex items-center gap-1">
+                <span>🗑️ Clear Thread</span>
+              </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Chat Feed -->
+          <!-- Role Switcher Pills Bar -->
+          <div class="space-y-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-muted">Select Tailored Agent Persona:</span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button id="roleBtn-growth_strategist" onclick="switchCopilotRole('growth_strategist')" class="p-3 rounded-2xl border-2 border-brand-amber bg-amber-50/70 text-left transition-all flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-base">🎯</span>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-200 text-brand-dark">3.5 Flash</span>
+                </div>
+                <div class="font-heading text-xs font-bold text-brand-dark">Growth Strategist</div>
+                <div class="text-[10px] text-brand-muted truncate">Broadcasts & Flash Sales</div>
+              </button>
+
+              <button id="roleBtn-systems_architect" onclick="switchCopilotRole('systems_architect')" class="p-3 rounded-2xl border border-brand-border bg-white hover:border-brand-amber/60 text-left transition-all flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-base">⚙️</span>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-800">3.1 Pro</span>
+                </div>
+                <div class="font-heading text-xs font-bold text-brand-dark">Systems Architect</div>
+                <div class="text-[10px] text-brand-muted truncate">Pipelines & Drip Rate</div>
+              </button>
+
+              <button id="roleBtn-rapid_copywriter" onclick="switchCopilotRole('rapid_copywriter')" class="p-3 rounded-2xl border border-brand-border bg-white hover:border-brand-amber/60 text-left transition-all flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-base">⚡</span>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-800">3.1 Lite</span>
+                </div>
+                <div class="font-heading text-xs font-bold text-brand-dark">Rapid Copywriter</div>
+                <div class="text-[10px] text-brand-muted truncate">Subject Lines & Hooks</div>
+              </button>
+
+              <button id="roleBtn-retention_coach" onclick="switchCopilotRole('retention_coach')" class="p-3 rounded-2xl border border-brand-border bg-white hover:border-brand-amber/60 text-left transition-all flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-base">👑</span>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">3.5 Flash</span>
+                </div>
+                <div class="font-heading text-xs font-bold text-brand-dark">Retention Coach</div>
+                <div class="text-[10px] text-brand-muted truncate">Win-Back & VIP Tiers</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Chat Canvas Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left: Multi-Turn Conversation Thread -->
             <div class="lg:col-span-8 space-y-4">
-              <div id="copilotChatFeed" class="h-80 overflow-y-auto p-4 bg-brand-sand/50 rounded-2xl border border-brand-border space-y-3 text-xs">
-                <div class="bg-white p-3.5 rounded-2xl border border-brand-border shadow-xs max-w-lg">
-                  <span class="font-bold text-brand-clay block mb-1">🤖 Expo Co-Pilot:</span>
+              <div id="copilotChatFeed" class="h-96 overflow-y-auto p-4 sm:p-5 bg-brand-sand/50 rounded-2xl border border-brand-border space-y-4 text-xs scroll-smooth">
+                <!-- Initial Welcome Greeting -->
+                <div class="bg-white p-4 rounded-2xl border border-brand-border shadow-xs max-w-xl space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-brand-clay flex items-center gap-1.5">
+                      <span id="initialGreetingAvatar">🎯</span>
+                      <span id="initialGreetingRole">Growth Marketing Strategist</span>
+                    </span>
+                    <span class="text-[10px] text-brand-muted font-mono">Ready</span>
+                  </div>
                   <p class="text-brand-dark leading-relaxed">
-                    Hello! I'm your growth marketing co-pilot. I can draft high-converting weekly emails, generate promotional video ideas, or plan re-engagement cadences for your business. What would you like to build today?
+                    Hello! I'm your Growth Marketing Co-Pilot powered by Gemini. I can strategize your upcoming weekend campaigns, draft anti-spam email copy with video embeds, or plan precision re-engagement cadences. What would you like to build together?
                   </p>
                 </div>
               </div>
 
-              <!-- Chat Input -->
-              <div class="flex items-center gap-2">
-                <input id="copilotInput" type="text" onkeydown="if(event.key==='Enter') sendCopilotMsg()" class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-brand-border text-xs text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30" placeholder="Ask Co-Pilot for a campaign strategy or promotional idea..." />
-                <button onclick="sendCopilotMsg()" class="px-5 py-2.5 rounded-xl bg-brand-amber hover:bg-brand-clay text-white font-bold text-xs transition-all shadow-sm">
-                  Send
+              <!-- Typing / Status Indicator -->
+              <div id="copilotThinkingBar" class="hidden px-4 py-2 bg-amber-50 rounded-xl border border-amber-200 text-xs text-brand-clay flex items-center gap-2 animate-pulse">
+                <span class="w-2 h-2 rounded-full bg-brand-amber animate-ping"></span>
+                <span id="copilotThinkingText">Generating strategic response with Gemini...</span>
+              </div>
+
+              <!-- Chat Input Form -->
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <input id="copilotInput" type="text" onkeydown="if(event.key==='Enter') sendCopilotMsg()" class="flex-1 px-4 py-3 rounded-2xl bg-white border border-brand-border text-xs text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/40 shadow-xs" placeholder="Ask for a campaign strategy, email subject lines, or n8n pipeline setup..." />
+                  <button id="copilotSendBtn" onclick="sendCopilotMsg()" class="px-6 py-3 rounded-2xl bg-brand-amber hover:bg-brand-clay text-white font-bold text-xs transition-all shadow-sm flex items-center gap-1.5">
+                    <span>Send</span>
+                    <span>➔</span>
+                  </button>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-brand-muted px-1">
+                  <span>Press <kbd class="px-1.5 py-0.5 rounded bg-brand-sand border border-brand-border font-mono text-[10px]">Enter</kbd> to submit</span>
+                  <span id="chatTurnCounter" class="font-mono">Turn: 0 messages</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Role Starter Chips & Context Deck -->
+            <div class="lg:col-span-4 space-y-4 bg-brand-sand/60 p-5 rounded-2xl border border-brand-border">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-brand-dark block mb-1">⚡ Role Starter Prompts</span>
+                <p class="text-[11px] text-brand-muted mb-3">Click any prompt to launch into this agent persona:</p>
+                
+                <div id="roleStarterChipsContainer" class="space-y-2">
+                  <!-- Injected via JavaScript -->
+                </div>
+              </div>
+
+              <!-- Quick Pipeline Bridge -->
+              <div class="p-3.5 bg-white rounded-xl border border-brand-border space-y-2 text-xs">
+                <span class="font-bold text-brand-dark block">🔗 One-Click Workflow Integrations</span>
+                <p class="text-brand-muted text-[11px] leading-relaxed">
+                  Generated campaign copy and subject lines can be inserted directly into the <strong>Email Dispatcher</strong> or <strong>In-Store Standee Studio</strong>.
+                </p>
+                <button onclick="switchTab('dispatch')" class="w-full py-1.5 rounded-lg bg-brand-sand hover:bg-amber-100 text-brand-clay font-bold text-[11px] transition-all">
+                  ➔ Open Outbound Dispatch Hub
                 </button>
               </div>
             </div>
 
-            <!-- Quick Strategy Prompts -->
-            <div class="lg:col-span-4 space-y-3 bg-brand-sand/60 p-4 rounded-2xl border border-brand-border">
-              <span class="text-xs font-bold uppercase tracking-wider text-brand-dark block">⚡ Fast Strategy Prompts</span>
-              <div class="space-y-2">
-                <button onclick="runQuickPrompt('Draft a 3-day weekend flash campaign with video perks')" class="w-full text-left p-2.5 bg-white rounded-xl border border-brand-border hover:border-brand-amber text-xs font-medium text-brand-dark transition-all">
-                  🎯 Weekend Flash Promotion
-                </button>
-                <button onclick="runQuickPrompt('Plan a 30-day inactive customer win-back campaign')" class="w-full text-left p-2.5 bg-white rounded-xl border border-brand-border hover:border-brand-amber text-xs font-medium text-brand-dark transition-all">
-                  💌 Inactive Customer Win-Back
-                </button>
-                <button onclick="runQuickPrompt('Draft a VIP customer gratitude email with a $25 reward voucher')" class="w-full text-left p-2.5 bg-white rounded-xl border border-brand-border hover:border-brand-amber text-xs font-medium text-brand-dark transition-all">
-                  🌟 VIP Gratitude Campaign
-                </button>
-                <button onclick="runQuickPrompt('Generate 4 promotional video concepts for email embeds')" class="w-full text-left p-2.5 bg-white rounded-xl border border-brand-border hover:border-brand-amber text-xs font-medium text-brand-dark transition-all">
-                  🎬 4 Micro-Video Ideas
-                </button>
-              </div>
-            </div>
           </div>
 
         </div>
@@ -1373,47 +1468,324 @@ export function renderDashboardHtml(): string {
     }
 
     // ==========================================
-    // AI CO-PILOT ASSISTANT
+    // AI MULTI-TURN GEMINI CO-PILOT AGENT ENGINE
     // ==========================================
+    const COPILOT_ROLES_CLIENT = {
+      growth_strategist: {
+        id: 'growth_strategist',
+        name: 'Growth Marketing Strategist',
+        avatar: '🎯',
+        defaultModel: 'gemini-3.5-flash',
+        tagline: 'Weekly broadcast playbooks, flash sales, video hook ideas & segmented offers.',
+        greeting: "Hello! I'm your Growth Marketing Strategist powered by Gemini 3.5 Flash. I specialize in designing high-converting weekend flash sales, holiday broadcast playbooks, and margin-safe promotional incentives for your business. What campaign can we strategize today?",
+        prompts: [
+          'Draft a 3-day weekend flash campaign with video perks',
+          'Create a seasonal promotion for local neighborhood patrons',
+          'Formulate an introductory offer that protects our profit margins',
+          'Generate 4 promotional video concepts for email embeds',
+        ]
+      },
+      systems_architect: {
+        id: 'systems_architect',
+        name: 'Automation & Lifecycle Architect',
+        avatar: '⚙️',
+        defaultModel: 'gemini-3.1-pro-preview',
+        tagline: 'Multi-step n8n pipelines, CRM sync, trickle drips (15-20/hr) & loyalty audits.',
+        greeting: "Welcome! I'm your Automation & Lifecycle Systems Architect powered by Gemini 3.1 Pro Preview. I can architect your n8n webhook web, configure 15–20 msg/hr slow-trickle anti-spam pacing, and calculate RFM customer loyalty tier progression. What system shall we construct?",
+        prompts: [
+          'Explain how the 15-20 msg/hour trickle drip protects domain reputation',
+          'Design an automated 4-stage post-purchase customer retention workflow',
+          'Plan a Sunday VIP loyalty audit and tier graduation logic',
+          'Map out the webhook payload structure for in-store QR scans',
+        ]
+      },
+      rapid_copywriter: {
+        id: 'rapid_copywriter',
+        name: 'Rapid Copywriter & Headline Specialist',
+        avatar: '⚡',
+        defaultModel: 'gemini-3.1-flash-lite',
+        tagline: 'Instant spam-safe subject lines, punchy SMS hooks & short-form video hooks.',
+        greeting: "Hey there! I'm your Rapid Copywriter powered by Gemini 3.1 Flash Lite. I specialize in lightning-fast, spam-proof email subject lines, high-CTR SMS text alerts (under 140 characters), and catchy video hook scripts. What copy do you need drafted right now?",
+        prompts: [
+          'Generate 5 spam-safe subject lines for a VIP appreciation sale',
+          'Write 3 punchy 140-character SMS alert hooks with voucher links',
+          'Draft an 8-second video narration script for in-store checkout',
+          'Create 3 urgency subject lines without spam trigger words',
+        ]
+      },
+      retention_coach: {
+        id: 'retention_coach',
+        name: 'Customer Success & Retention Coach',
+        avatar: '👑',
+        defaultModel: 'gemini-3.5-flash',
+        tagline: '30-60 day win-back cadences, 5-star Google review formulas & VIP tiers.',
+        greeting: "Hello! I'm your Customer Retention & Loyalty Coach powered by Gemini 3.5 Flash. I focus on maximizing Customer Lifetime Value (LTV), turning one-time visitors into enthusiastic regulars, and automating 5-star Google review requests. What retention goal are we tackling?",
+        prompts: [
+          'Plan a 45-day inactive customer win-back campaign with $15 voucher',
+          'Write a post-service review request email with 5-star Google review link',
+          'Draft a birthday surprise reward announcement for top patrons',
+          'Design a Gold/Platinum VIP loyalty tier benefits structure',
+        ]
+      }
+    };
+
+    let currentCopilotRole = 'growth_strategist';
+    let currentCopilotModel = 'auto';
+    let chatHistory = [];
+
+    function switchCopilotRole(roleId) {
+      if (!COPILOT_ROLES_CLIENT[roleId]) return;
+      currentCopilotRole = roleId;
+      const role = COPILOT_ROLES_CLIENT[roleId];
+
+      // Update role buttons UI
+      Object.keys(COPILOT_ROLES_CLIENT).forEach(id => {
+        const btn = document.getElementById('roleBtn-' + id);
+        if (!btn) return;
+        if (id === roleId) {
+          btn.className = 'p-3 rounded-2xl border-2 border-brand-amber bg-amber-50/70 text-left transition-all flex flex-col justify-between shadow-xs';
+        } else {
+          btn.className = 'p-3 rounded-2xl border border-brand-border bg-white hover:border-brand-amber/60 text-left transition-all flex flex-col justify-between';
+        }
+      });
+
+      // Update header details
+      const avatarEl = document.getElementById('activeRoleAvatar');
+      const titleEl = document.getElementById('activeRoleTitle');
+      const taglineEl = document.getElementById('activeRoleTagline');
+      const modelBadge = document.getElementById('activeModelBadge');
+
+      if (avatarEl) avatarEl.textContent = role.avatar;
+      if (titleEl) titleEl.textContent = role.name;
+      if (taglineEl) taglineEl.textContent = role.tagline;
+
+      const activeModelName = currentCopilotModel === 'auto' ? role.defaultModel : currentCopilotModel;
+      if (modelBadge) {
+        modelBadge.innerHTML = \`<span class="w-1.5 h-1.5 rounded-full bg-brand-amber animate-pulse"></span>\${activeModelName}\`;
+      }
+
+      renderRoleStarterChips();
+      
+      // If thread is empty, show updated greeting
+      if (chatHistory.length === 0) {
+        resetGreetingMessage(role);
+      }
+    }
+
+    function onModelSelectChange() {
+      const select = document.getElementById('copilotModelSelect');
+      currentCopilotModel = select ? select.value : 'auto';
+      const role = COPILOT_ROLES_CLIENT[currentCopilotRole];
+      const activeModelName = currentCopilotModel === 'auto' ? role.defaultModel : currentCopilotModel;
+      const modelBadge = document.getElementById('activeModelBadge');
+      if (modelBadge) {
+        modelBadge.innerHTML = \`<span class="w-1.5 h-1.5 rounded-full bg-brand-amber animate-pulse"></span>\${activeModelName}\`;
+      }
+    }
+
+    function renderRoleStarterChips() {
+      const container = document.getElementById('roleStarterChipsContainer');
+      if (!container) return;
+      const role = COPILOT_ROLES_CLIENT[currentCopilotRole];
+      container.innerHTML = role.prompts.map(prompt => \`
+        <button onclick="runQuickPrompt('\${prompt.replace(/'/g, "\\\\'")}')" class="w-full text-left p-2.5 bg-white rounded-xl border border-brand-border hover:border-brand-amber text-xs font-medium text-brand-dark transition-all hover:bg-amber-50/40 flex items-start gap-2 shadow-2xs">
+          <span class="text-brand-clay text-sm font-bold">➔</span>
+          <span class="leading-snug">\${prompt}</span>
+        </button>
+      \`).join('');
+    }
+
+    function resetGreetingMessage(role) {
+      const feed = document.getElementById('copilotChatFeed');
+      if (!feed) return;
+      feed.innerHTML = \`
+        <div class="bg-white p-4 rounded-2xl border border-brand-border shadow-xs max-w-xl space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-brand-clay flex items-center gap-1.5">
+              <span>\${role.avatar}</span>
+              <span>\${role.name}</span>
+            </span>
+            <span class="text-[10px] text-brand-muted font-mono">\${role.defaultModel}</span>
+          </div>
+          <p class="text-brand-dark leading-relaxed">
+            \${role.greeting}
+          </p>
+        </div>
+      \`;
+      updateTurnCounter();
+    }
+
+    function updateTurnCounter() {
+      const el = document.getElementById('chatTurnCounter');
+      if (el) {
+        el.textContent = 'Turn: ' + chatHistory.length + ' message' + (chatHistory.length === 1 ? '' : 's');
+      }
+    }
+
+    function clearChatThread() {
+      chatHistory = [];
+      const role = COPILOT_ROLES_CLIENT[currentCopilotRole];
+      resetGreetingMessage(role);
+      showToast('Chat history cleared.');
+    }
+
+    function formatMarkdown(text) {
+      if (!text) return '';
+      let formatted = text
+        // Headers
+        .replace(/^### (.*$)/gim, '<h4 class="font-heading text-sm font-bold text-brand-dark mt-3 mb-1.5">$1</h4>')
+        .replace(/^## (.*$)/gim, '<h3 class="font-heading text-base font-bold text-brand-dark mt-3.5 mb-1.5">$1</h3>')
+        .replace(/^# (.*$)/gim, '<h2 class="font-heading text-lg font-bold text-brand-dark mt-4 mb-2">$1</h2>')
+        // Bold and Italic
+        .replace(/\\*\\*(.*?)\\*\\*/gim, '<strong class="font-bold text-brand-dark">$1</strong>')
+        .replace(/\\*(.*?)\\*/gim, '<em class="italic">$1</em>')
+        // Code Blocks
+        .replace(/\\\`\\\`\\\`([\\s\\S]*?)\\\`\\\`\\\`/gim, '<pre class="bg-brand-dark text-amber-200 p-3 rounded-xl font-mono text-[11px] overflow-x-auto my-2 leading-tight"><code>$1</code></pre>')
+        .replace(/\\\`([^\\\`]+)\\\`/gim, '<code class="bg-brand-sand px-1.5 py-0.5 rounded text-[11px] font-mono text-brand-clay border border-brand-border">$1</code>')
+        // Blockquotes
+        .replace(/^> (.*$)/gim, '<blockquote class="border-l-4 border-brand-amber pl-3 py-1 my-2 bg-amber-50/50 rounded-r-lg text-brand-dark italic">$1</blockquote>')
+        // Bullet lists
+        .replace(/^\\s*[-•*]\\s+(.*$)/gim, '<li class="ml-4 list-disc text-brand-dark my-0.5">$1</li>')
+        // Numbered lists
+        .replace(/^\\s*(\\d+)\\.\\s+(.*$)/gim, '<li class="ml-4 list-decimal text-brand-dark my-0.5"><span class="font-semibold">$1.</span> $2</li>')
+        // Line breaks
+        .replace(/\\n/gim, '<br/>');
+
+      return formatted;
+    }
+
     function sendCopilotMsg() {
       const input = document.getElementById('copilotInput');
       const query = input.value.trim();
       if (!query) return;
 
       const feed = document.getElementById('copilotChatFeed');
+      const thinkingBar = document.getElementById('copilotThinkingBar');
+      const thinkingText = document.getElementById('copilotThinkingText');
+      const sendBtn = document.getElementById('copilotSendBtn');
+      const activeRole = COPILOT_ROLES_CLIENT[currentCopilotRole];
+
+      // Append user bubble
       feed.innerHTML += \`
-        <div class="bg-brand-amber/10 p-3.5 rounded-2xl border border-brand-amber/20 max-w-lg ml-auto text-right">
-          <span class="font-bold text-brand-clay block mb-1">You:</span>
-          <p class="text-brand-dark">\${query}</p>
+        <div class="bg-brand-amber/10 p-3.5 sm:p-4 rounded-2xl border border-brand-amber/30 max-w-lg ml-auto text-right space-y-1 shadow-xs">
+          <div class="flex items-center justify-end gap-1.5 text-[10px] font-bold text-brand-clay uppercase tracking-wider">
+            <span>You</span>
+            <span>👤</span>
+          </div>
+          <p class="text-brand-dark text-xs sm:text-[13px] leading-relaxed">\${escapeHtml(query)}</p>
         </div>
       \`;
       input.value = '';
+      feed.scrollTop = feed.scrollHeight;
 
-      fetch('/api/copilot/advice', {
+      // Add to conversation history state
+      chatHistory.push({ role: 'user', text: query });
+      updateTurnCounter();
+
+      // Show thinking status
+      if (thinkingBar && thinkingText) {
+        const modelName = currentCopilotModel === 'auto' ? activeRole.defaultModel : currentCopilotModel;
+        thinkingText.textContent = \`\${activeRole.name} is formulating response with \${modelName}...\`;
+        thinkingBar.classList.remove('hidden');
+      }
+      if (sendBtn) sendBtn.disabled = true;
+
+      fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: query, businessCategory: currentCategory })
+        body: JSON.stringify({
+          message: query,
+          history: chatHistory,
+          roleId: currentCopilotRole,
+          model: currentCopilotModel,
+          businessCategory: currentCategory
+        })
       })
       .then(res => res.json())
       .then(data => {
+        if (thinkingBar) thinkingBar.classList.add('hidden');
+        if (sendBtn) sendBtn.disabled = false;
+
+        const reply = data.reply || 'Strategy drafted.';
+        const modelUsed = data.modelUsed || activeRole.defaultModel;
+        const latency = data.latencyMs ? (data.latencyMs + 'ms') : '';
+
+        // Add to history
+        chatHistory.push({ role: 'model', text: reply, roleId: currentCopilotRole, model: modelUsed });
+        updateTurnCounter();
+
+        // Render assistant bubble
         feed.innerHTML += \`
-          <div class="bg-white p-3.5 rounded-2xl border border-brand-border shadow-xs max-w-lg">
-            <span class="font-bold text-brand-clay block mb-1">🤖 Expo Co-Pilot:</span>
-            <div class="text-brand-dark leading-relaxed whitespace-pre-wrap">\${data.reply || 'Strategy drafted.'}</div>
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-brand-border shadow-xs max-w-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-brand-border/40 pb-2">
+              <span class="font-bold text-brand-clay flex items-center gap-1.5 text-xs">
+                <span>\${activeRole.avatar}</span>
+                <span>\${activeRole.name}</span>
+              </span>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] px-2 py-0.5 rounded-md bg-brand-sand text-brand-muted font-mono border border-brand-border/60">\${modelUsed}</span>
+                \${latency ? \`<span class="text-[10px] text-brand-muted font-mono">\${latency}</span>\` : ''}
+              </div>
+            </div>
+            
+            <div class="text-brand-dark leading-relaxed text-xs sm:text-[13px] space-y-2">
+              \${formatMarkdown(reply)}
+            </div>
+
+            <!-- Quick Action Bar -->
+            <div class="pt-2 border-t border-brand-border/40 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button onclick="copyChatResponse(this)" data-content="\${escapeHtml(reply)}" class="px-2.5 py-1 rounded-lg bg-brand-sand hover:bg-amber-100 text-[11px] font-bold text-brand-clay transition-all flex items-center gap-1">
+                  <span>📋 Copy</span>
+                </button>
+                <button onclick="transferSnippetToDispatcher(this)" data-content="\${escapeHtml(reply)}" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-[11px] font-bold text-brand-clay border border-amber-200 transition-all flex items-center gap-1">
+                  <span>📬 Use in Email Tab</span>
+                </button>
+              </div>
+              <span class="text-[10px] text-emerald-600 font-bold flex items-center gap-1">✓ Multi-Turn Synced</span>
+            </div>
           </div>
         \`;
         feed.scrollTop = feed.scrollHeight;
       })
-      .catch(() => {
+      .catch(err => {
+        if (thinkingBar) thinkingBar.classList.add('hidden');
+        if (sendBtn) sendBtn.disabled = false;
+
         const profile = INDUSTRY_PROFILES[currentCategory] || INDUSTRY_PROFILES['general'];
+        const fallbackReply = \`### 🎯 \${activeRole.name} Blueprint (\${profile.name})
+
+Here is the tailored recommendation for your **\${profile.name}** business:
+
+1. **Strategic Action:** Launch our 4-week automated re-engagement cadence offering: **\${profile.sampleRewardHighlight}**.
+2. **Media Embed:** Pair this email with our 8-second video showcase (*"\${profile.sampleVideoTitle}"*) to double click-through rates.
+3. **Anti-Spam Pacing:** Deliver messages at 15–20 emails per hour to preserve 99%+ deliverability.
+
+💡 **Pro-Tip:** Display our printable QR standee at your front counter to automatically capture in-store customer leads.\`;
+
+        chatHistory.push({ role: 'model', text: fallbackReply, roleId: currentCopilotRole, model: activeRole.defaultModel });
+        updateTurnCounter();
+
         feed.innerHTML += \`
-          <div class="bg-white p-3.5 rounded-2xl border border-brand-border shadow-xs max-w-lg">
-            <span class="font-bold text-brand-clay block mb-1">🤖 Expo Co-Pilot:</span>
-            <p class="text-brand-dark leading-relaxed">
-              Here is your strategic recommendation for <strong>\${profile.name}</strong>:
-              <br/>• Launch a 4-week automated cadence offering: <em>\${profile.sampleRewardHighlight}</em>.
-              <br/>• Attach our 8-second video clip: <em>"\${profile.sampleVideoTitle}"</em> to boost engagement.
-            </p>
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-brand-border shadow-xs max-w-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-brand-border/40 pb-2">
+              <span class="font-bold text-brand-clay flex items-center gap-1.5 text-xs">
+                <span>\${activeRole.avatar}</span>
+                <span>\${activeRole.name}</span>
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded-md bg-brand-sand text-brand-muted font-mono border border-brand-border/60">\${activeRole.defaultModel}</span>
+            </div>
+            
+            <div class="text-brand-dark leading-relaxed text-xs sm:text-[13px] space-y-2">
+              \${formatMarkdown(fallbackReply)}
+            </div>
+
+            <div class="pt-2 border-t border-brand-border/40 flex items-center justify-between">
+              <button onclick="transferSnippetToDispatcher(this)" data-content="\${escapeHtml(fallbackReply)}" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-[11px] font-bold text-brand-clay border border-amber-200 transition-all flex items-center gap-1">
+                <span>📬 Use in Email Tab</span>
+              </button>
+              <span class="text-[10px] text-brand-muted">Local Fallback Engine</span>
+            </div>
           </div>
         \`;
         feed.scrollTop = feed.scrollHeight;
@@ -1421,9 +1793,52 @@ export function renderDashboardHtml(): string {
     }
 
     function runQuickPrompt(text) {
-      document.getElementById('copilotInput').value = text;
-      sendCopilotMsg();
+      const input = document.getElementById('copilotInput');
+      if (input) {
+        input.value = text;
+        sendCopilotMsg();
+      }
     }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function copyChatResponse(btn) {
+      const content = btn.getAttribute('data-content');
+      if (!content) return;
+      navigator.clipboard.writeText(content).then(() => {
+        showToast('Agent strategy copied to clipboard!');
+      });
+    }
+
+    function transferSnippetToDispatcher(btn) {
+      const content = btn.getAttribute('data-content');
+      const profile = INDUSTRY_PROFILES[currentCategory] || INDUSTRY_PROFILES['general'];
+      
+      const subjectInput = document.getElementById('emailSubjectInput');
+      const bodyInput = document.getElementById('emailBodyInput');
+      
+      if (subjectInput && bodyInput) {
+        subjectInput.value = \`✨ Exclusive Offer: \${profile.sampleRewardHighlight} from \${profile.name}\`;
+        bodyInput.value = content.replace(/<[^>]*>/g, '').trim();
+        auditSpamScore();
+      }
+
+      openTab('dispatch');
+      showToast('Populated Email Campaign Dispatcher with Co-Pilot strategy!');
+    }
+
+    // Initialize Role Chips on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRoleStarterChips();
+    });
 
     // ==========================================
     // INTERACTIVE ONBOARDING POP-UP BUBBLES

@@ -46,7 +46,13 @@ import {
   type GameType,
   type BusinessCategory,
 } from './games.js';
-import { generateCopilotAdvice } from './copilot.js';
+import {
+  generateCopilotAdvice,
+  executeMultiTurnChat,
+  AGENT_ROLES,
+  type AgentRoleId,
+  type GeminiModelId,
+} from './copilot.js';
 import {
   BUSINESS_VIDEOS,
   SALON_VIDEOS,
@@ -183,7 +189,7 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
   // Unified AppStore: loads snapshot + replays JSONL if dataDir is provided;
   // otherwise operates purely in-memory.
   const store = createAppStore({
-    dataDir: deps.dataDir ?? process.env.DATA_DIR ?? './data',
+    dataDir: deps.dataDir ?? process.env.DATA_DIR,
     globals: {
       leadsByPhone,
       leadsByEmail,
@@ -198,6 +204,7 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
       onOptIn: _onOptIn,
     },
   });
+
 
   // Optional TraceLog: used to record FP trace events across requests.
   const _traceLog: TraceLog | null = deps.traceLog ?? null;
@@ -626,30 +633,90 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
     res.json(audit);
   });
 
-  // ── AI CO-PILOT AGENT API ─────────────────────────────────────────────────
-  app.post('/api/copilot', async (req: Request, res: Response) => {
+  // ── AI MULTI-TURN CHAT & CO-PILOT AGENT API ──────────────────────────────
+  app.get('/api/chat/roles', (_req: Request, res: Response) => {
+    res.json({
+      roles: Object.values(AGENT_ROLES),
+      defaultRole: 'growth_strategist',
+      models: [
+        { id: 'gemini-3.5-flash', name: 'Gemini 3.5 Flash', tier: 'General Tasks & Strategy', latency: 'Fast' },
+        { id: 'gemini-3.1-pro-preview', name: 'Gemini 3.1 Pro Preview', tier: 'Complex Systems & Reasoning', latency: 'High Precision' },
+        { id: 'gemini-3.1-flash-lite', name: 'Gemini 3.1 Flash Lite', tier: 'Rapid Copywriting & Headlines', latency: 'Ultra-Fast' },
+      ],
+    });
+  });
+
+  app.post('/api/chat', async (req: Request, res: Response) => {
+    try {
+      const {
+        message,
+        prompt,
+        history,
+        roleId,
+        model,
+        businessCategory,
+        salonType,
+        currentWorkflow,
+        campaignTopic,
+      } = req.body;
+
+      const userText = (message || prompt || '').trim();
+      if (!userText) {
+        res.status(400).json({ error: 'message or prompt is required' });
+        return;
+      }
+
+      const response = await executeMultiTurnChat({
+        message: userText,
+        history,
+        roleId: roleId as AgentRoleId,
+        model: model as GeminiModelId | 'auto',
+        businessCategory: businessCategory || salonType || 'retail',
+        currentWorkflow,
+        campaignTopic,
+      });
+
+      res.json(response);
+    } catch (err: any) {
+      res.status(500).json({ error: 'Chat execution failed', message: err?.message });
+    }
+  });
+
+  app.post(['/api/copilot', '/api/copilot/advice'], async (req: Request, res: Response) => {
     try {
       const {
         prompt,
+        message,
         businessCategory,
         salonType,
         currentWorkflow,
         campaignTopic,
         history,
+        roleId,
+        model,
       } = req.body;
 
-      if (!prompt || typeof prompt !== 'string') {
+      const text = (prompt || message || '').trim();
+      if (!text) {
         res.status(400).json({ error: 'prompt is required' });
         return;
       }
 
-      const response = await generateCopilotAdvice({
-        prompt,
+      const response = await executeMultiTurnChat({
+        message: text,
+        roleId: (roleId as AgentRoleId) || 'growth_strategist',
+        model: model as GeminiModelId | 'auto',
         businessCategory: businessCategory || salonType || 'retail',
         currentWorkflow,
         campaignTopic,
-        history,
+        history: Array.isArray(history)
+          ? history.map((h: any) => ({
+              role: h.role === 'assistant' ? 'model' : h.role || 'user',
+              text: h.text || h.content || '',
+            }))
+          : undefined,
       });
+
       res.json(response);
     } catch (err: any) {
       res.status(500).json({ error: 'Copilot generation failed', message: err?.message });
