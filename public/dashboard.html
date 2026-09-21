@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoLink — AI Video Studio & Overview Dashboard</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            heading: ['"Outfit"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              amber: '#D97706',
+              warm: '#F59E0B',
+              clay: '#B45309',
+              sand: '#FAF5EF',
+              surface: '#FFFFFF',
+              card: '#FDFBF7',
+              border: '#E8DFD5',
+              dark: '#1C1917',
+              muted: '#78716C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-full flex flex-col bg-brand-sand">
+
+  <!-- Shared Header & Navigation -->
+  <div id="sharedHeaderContainer"></div>
+  <div id="sharedNavContainer"></div>
+
+  <!-- Main Viewport Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <!-- Overview Metrics Ticker -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="p-4 bg-white rounded-2xl border border-brand-border space-y-1">
+        <span class="text-[11px] font-bold text-brand-muted uppercase tracking-wider">Video Click Lift</span>
+        <div class="font-heading text-2xl font-extrabold text-emerald-600">+280%</div>
+        <div class="text-[10px] text-brand-muted">vs plain static text outreach</div>
+      </div>
+      <div class="p-4 bg-white rounded-2xl border border-brand-border space-y-1">
+        <span class="text-[11px] font-bold text-brand-muted uppercase tracking-wider">Rebooking Cadence</span>
+        <div class="font-heading text-2xl font-extrabold text-brand-dark">4 Weeks</div>
+        <div class="text-[10px] text-brand-muted">Precision retention loop</div>
+      </div>
+      <div class="p-4 bg-white rounded-2xl border border-brand-border space-y-1">
+        <span class="text-[11px] font-bold text-brand-muted uppercase tracking-wider">Slow-Trickle Pacing</span>
+        <div class="font-heading text-2xl font-extrabold text-brand-clay">15–20/hr</div>
+        <div class="text-[10px] text-brand-muted">Anti-spam reputation guard</div>
+      </div>
+      <div class="p-4 bg-white rounded-2xl border border-brand-border space-y-1">
+        <span class="text-[11px] font-bold text-brand-muted uppercase tracking-wider">Firestore State</span>
+        <div class="font-heading text-2xl font-extrabold text-blue-600">Synced</div>
+        <div class="text-[10px] text-brand-muted">Real-time collections active</div>
+      </div>
+    </div>
+
+    <!-- AI Video Generation Studio Section -->
+    <section class="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-sm space-y-6">
+      
+      <!-- Section Header and Framing Toggle -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-brand-border/60 pb-5">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-amber-100 text-brand-clay flex items-center justify-center text-lg font-bold">🎬</span>
+            <div>
+              <h1 class="font-heading text-xl sm:text-2xl font-bold text-brand-dark">Embedded Short-Form AI Video Studio</h1>
+              <p class="text-xs text-brand-muted mt-0.5">Generate 7–10 second email-ready promotional video clips designed to boost click-through rates by up to 280%.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aspect Ratio Switcher -->
+        <div class="flex items-center bg-brand-sand p-1 rounded-2xl border border-brand-border self-start md:self-auto">
+          <button id="aspectBtn-16-9" onclick="setVideoAspect('16-9')" class="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-white text-brand-dark shadow-xs transition-all flex items-center gap-1.5">
+            <span>🖥️ 16:9 Widescreen</span>
+          </button>
+          <button id="aspectBtn-9-16" onclick="setVideoAspect('9-16')" class="px-3.5 py-1.5 text-xs font-bold rounded-xl text-brand-muted hover:text-brand-dark transition-all flex items-center gap-1.5">
+            <span>📱 9:16 Vertical Reel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Video Generation Controls & Canvas -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Config Form -->
+        <div class="lg:col-span-5 space-y-4 bg-brand-sand/60 p-5 rounded-2xl border border-brand-border">
+          <div>
+            <label class="block text-xs font-bold text-brand-dark uppercase tracking-wider mb-1.5">Video Prompt & Visual Focus</label>
+            <textarea id="videoPromptInput" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-brand-border text-xs text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30 resize-none" placeholder="Describe the scene..."></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-brand-dark uppercase tracking-wider mb-1">Target Duration</label>
+              <select id="videoDurationInput" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-border text-xs font-semibold text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30">
+                <option value="8s">⚡ 8 Seconds (Email-Optimized)</option>
+                <option value="7s">7 Seconds (Ultra Micro)</option>
+                <option value="9s">9 Seconds (Featured Reel)</option>
+                <option value="10s">10 Seconds (Full Showcase)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-brand-dark uppercase tracking-wider mb-1">AI Video Engine</label>
+              <select id="videoEngineInput" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-border text-xs font-semibold text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30">
+                <option value="minimax">MiniMax (Video-01)</option>
+                <option value="heygen">HeyGen Studio API</option>
+                <option value="template">Pre-Rendered 4K Template</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Quick Sector Prompts -->
+          <div>
+            <span class="block text-[11px] font-bold text-brand-muted uppercase tracking-wider mb-1.5">Quick Sector Presets:</span>
+            <div id="quickPromptChips" class="flex flex-wrap gap-1.5">
+              <!-- Injected via dashboard.js -->
+            </div>
+          </div>
+
+          <button id="btnGenerateVideo" onclick="generateAiVideo()" class="w-full py-3 rounded-xl bg-brand-amber hover:bg-brand-clay text-white font-bold text-xs shadow-md shadow-brand-amber/20 transition-all flex items-center justify-center gap-2">
+            <span>✨ Generate 7–10s Promotional Clip</span>
+          </button>
+
+          <div id="videoGenStatus" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-medium text-brand-clay">
+            <div class="flex items-center gap-2">
+              <svg class="animate-spin h-4 w-4 text-brand-amber" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+              <span>Synthesizing micro-video with MiniMax / 4K Engine...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Full-Width Video Player Area -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-brand-dark rounded-2xl p-3 sm:p-4 border border-neutral-800 shadow-xl flex flex-col items-center justify-center">
+            <div id="videoPlayerWrapper" class="w-full flex items-center justify-center">
+              <!-- Video Frame Element with Responsive Aspect Ratio -->
+              <div id="videoFrameContainer" class="aspect-video-16-9 relative bg-neutral-900 rounded-xl overflow-hidden shadow-inner flex items-center justify-center transition-all duration-300">
+                <video id="activeVideoElement" controls playsinline class="w-full h-full object-cover rounded-xl" poster="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=1200&auto=format&fit=crop&q=80">
+                  <source id="videoSourceElement" src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4" />
+                  Your browser does not support HTML5 video.
+                </video>
+              </div>
+            </div>
+
+            <!-- Video Metadata Info Bar -->
+            <div class="w-full mt-3 pt-3 border-t border-neutral-800 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-300">
+              <div class="flex items-center gap-2">
+                <span id="videoTitleBadge" class="font-bold text-white">Smile Radiance: In-Office Laser Whitening & Hygiene Care</span>
+                <span id="videoDurationBadge" class="px-2 py-0.5 rounded-full bg-neutral-800 text-amber-400 text-[10px] font-bold">0:08</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="copyHtmlEmailEmbed()" class="px-3 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-semibold border border-neutral-700 transition-all flex items-center gap-1.5">
+                  <span>📋 Copy HTML Email Embed</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Growth Pro Tip Box -->
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-start gap-3">
+            <span class="text-xl">💡</span>
+            <div>
+              <h4 class="text-xs font-bold text-brand-dark">Growth Pro-Tip:</h4>
+              <p id="videoProTipText" class="text-xs text-brand-muted mt-0.5 leading-relaxed">
+                Remind patients to avoid staining beverages for 48 hours after whitening to lock in radiant enamel brightness.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Shared Footer -->
+  <div id="sharedFooterContainer"></div>
+
+  <!-- Scripts -->
+  <script src="./js/app.js"></script>
+  <script src="./js/dashboard.js"></script>
+</body>
+</html>

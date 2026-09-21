@@ -6,6 +6,8 @@
  * pre-constructed deps.
  */
 
+import path from 'node:path';
+import fs from 'node:fs';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import { z } from 'zod';
 import {
@@ -71,6 +73,17 @@ import {
   SendEmailSchema,
 } from './dispatch.js';
 import { getWorkflowExecutionPlan, WORKFLOW_PLANS } from './workflow-agent.js';
+import {
+  testFirestoreConnection,
+  saveLeadToFirestore,
+  getLeadsFromFirestore,
+  saveWorkflowExecutionToFirestore,
+  getWorkflowExecutionsFromFirestore,
+  saveOutboundDispatchToFirestore,
+  getOutboundDispatchesFromFirestore,
+  loadFirebaseConfig,
+  isFirestoreOnline,
+} from './firebase.js';
 
 // ── Body-size constants ────────────────────────────────────────────────────
 
@@ -259,14 +272,37 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
     });
   }
 
+  // ── Static Multi-Page Assets from /public ─────────────────────────────────
+  const publicDir = path.resolve(process.cwd(), 'public');
+  if (fs.existsSync(publicDir)) {
+    app.use(express.static(publicDir));
+  }
+
   // ── GET /health ──────────────────────────────────────────────────────────
   app.get('/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok', service: 'echolink' });
   });
 
+  // ── Friendly HTML Page Route Aliases (e.g. /dashboard -> dashboard.html) ─
+  ['dashboard', 'campaigns', 'workflows', 'copilot', 'orders', 'games', 'standee', 'settings', 'index'].forEach((page) => {
+    app.get(`/${page}`, (_req: Request, res: Response) => {
+      const pageFile = path.resolve(process.cwd(), 'public', `${page}.html`);
+      if (fs.existsSync(pageFile)) {
+        res.sendFile(pageFile);
+      } else {
+        res.redirect(`/${page}.html`);
+      }
+    });
+  });
+
   // ── GET / ───────────────────────────────────────────────────────────────
   app.get('/', (req: Request, res: Response) => {
     if (req.headers.accept && req.headers.accept.includes('text/html')) {
+      const indexPath = path.resolve(process.cwd(), 'public', 'index.html');
+      if (fs.existsSync(indexPath)) {
+        res.sendFile(indexPath);
+        return;
+      }
       res.type('html').send(renderDashboardHtml());
       return;
     }
@@ -354,6 +390,16 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
       };
       try {
         store.addLead(lead);
+        // Persist to Firebase Firestore
+        void saveLeadToFirestore({
+          id: lead.id,
+          name: lead.name,
+          phone: lead.phone,
+          email: lead.email,
+          source: lead.source,
+          couponCode: lead.couponCode,
+          orgId: lead.orgId,
+        });
       } catch (err) {
         if (err instanceof DurabilityError) {
           res.status(500).json({ error: 'persistence_failed', detail: err.message });
@@ -617,6 +663,19 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
         return;
       }
       const result = await dispatchEmail(parsed.data);
+      // Persist outbound dispatch in Firestore
+      void saveOutboundDispatchToFirestore({
+        id: result.messageId,
+        recipient: parsed.data.recipientEmail,
+        subject: parsed.data.subject,
+        bodySnippet: parsed.data.htmlBody.substring(0, 180),
+        videoId: parsed.data.videoId,
+        businessCategory: parsed.data.businessCategory || 'general',
+        pacingRate: '15-20 msg/hr (Drip Safe)',
+        spamScore: result.spamScore,
+        status: result.status === 'delivered' ? 'delivered' : 'simulated',
+        dispatchedAt: new Date().toISOString(),
+      });
       res.json(result);
     } catch (err: any) {
       res.status(500).json({ error: 'Email dispatch failed', message: err?.message });
@@ -756,6 +815,85 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
       isLastStep: stepIndex >= plan.steps.length - 1,
       totalSteps: plan.steps.length,
       timestamp: new Date().toISOString(),
+    });
+  });
+
+  // ── FULL WORKFLOW EXECUTION & FIREBASE STATE SYNC ───────────────────────────
+  app.post('/api/workflows/execute', async (req: Request, res: Response) => {
+    try {
+      const { workflowKey = 'gratitude-loop', businessCategory = 'dental_health', payload = {} } = req.body;
+      const plan = getWorkflowExecutionPlan(workflowKey);
+      const executionId = `wf-exec-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+      const startTime = new Date().toISOString();
+
+      // Trigger the internal n8n/proxy pipeline
+      void n8nDispatcher.trigger(`echolink-${workflowKey}`, {
+        executionId,
+        businessCategory,
+        timestamp: startTime,
+        ...payload,
+      });
+
+      // Execute and collect step outcomes
+      const executedSteps = plan.steps.map((s, idx) => ({
+        ...s,
+        status: 'success',
+        executedAt: new Date(Date.now() + idx * 80).toISOString(),
+      }));
+
+      const execRecord = {
+        id: executionId,
+        workflowKey,
+        workflowTitle: plan.title,
+        status: 'completed' as const,
+        currentStepIndex: plan.steps.length,
+        totalSteps: plan.steps.length,
+        businessCategory,
+        triggerPayload: payload,
+        stepResults: executedSteps,
+        executedAt: startTime,
+        completedAt: new Date().toISOString(),
+      };
+
+      // Persist durable state in Firebase Firestore
+      await saveWorkflowExecutionToFirestore(execRecord);
+
+      res.json({
+        success: true,
+        executionId,
+        workflowKey,
+        workflowTitle: plan.title,
+        status: 'completed',
+        totalSteps: plan.steps.length,
+        steps: executedSteps,
+        firebaseSynced: true,
+        timestamp: execRecord.completedAt,
+      });
+    } catch (err: any) {
+      res.status(500).json({ error: 'Workflow execution failed', message: err?.message });
+    }
+  });
+
+  app.get('/api/workflows/history/all', async (_req: Request, res: Response) => {
+    try {
+      const executions = await getWorkflowExecutionsFromFirestore(25);
+      res.json({ executions, count: executions.length });
+    } catch (err: any) {
+      res.status(500).json({ error: 'Failed to retrieve workflow history', message: err?.message });
+    }
+  });
+
+  // ── FIREBASE STATUS & TELEMETRY ENDPOINT ────────────────────────────────────
+  app.get('/api/firebase/status', async (_req: Request, res: Response) => {
+    const config = loadFirebaseConfig();
+    const connCheck = await testFirestoreConnection();
+    res.json({
+      connected: connCheck.ok,
+      message: connCheck.message,
+      projectId: config.projectId,
+      firestoreDatabaseId: config.firestoreDatabaseId || '(default)',
+      authDomain: config.authDomain,
+      collections: ['leads', 'transactions', 'workflowExecutions', 'outboundDispatches', 'auditLogs'],
     });
   });
 

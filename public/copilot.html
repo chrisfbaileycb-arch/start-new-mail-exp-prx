@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoLink — AI Strategic Co-Pilot (Gemini)</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            heading: ['"Outfit"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              amber: '#D97706',
+              warm: '#F59E0B',
+              clay: '#B45309',
+              sand: '#FAF5EF',
+              surface: '#FFFFFF',
+              card: '#FDFBF7',
+              border: '#E8DFD5',
+              dark: '#1C1917',
+              muted: '#78716C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-full flex flex-col bg-brand-sand">
+
+  <!-- Shared Header & Navigation -->
+  <div id="sharedHeaderContainer"></div>
+  <div id="sharedNavContainer"></div>
+
+  <!-- Main Viewport Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <section class="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-sm space-y-6">
+      
+      <!-- Header with Role & Model Selection -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-brand-border/60 pb-5">
+        <div class="flex items-center gap-3">
+          <span id="activeRoleAvatar" class="w-10 h-10 rounded-2xl bg-amber-100 text-brand-clay flex items-center justify-center text-xl font-bold shadow-xs">🎯</span>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="activeRoleTitle" class="font-heading text-xl sm:text-2xl font-bold text-brand-dark">Growth Marketing Strategist</h1>
+              <span id="activeModelBadge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-brand-clay text-[11px] font-bold border border-amber-200 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-brand-amber animate-pulse"></span>
+                gemini-3.5-flash
+              </span>
+            </div>
+            <p id="activeRoleTagline" class="text-xs text-brand-muted mt-0.5">Weekly broadcast playbooks, flash sales, video hook ideas & segmented offers.</p>
+          </div>
+        </div>
+
+        <!-- Role and Model Quick Controls -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-1.5 bg-brand-sand/80 p-1 rounded-2xl border border-brand-border text-xs">
+            <span class="text-[11px] font-bold text-brand-muted px-2">Model:</span>
+            <select id="copilotModelSelect" class="px-2.5 py-1 rounded-xl bg-white border border-brand-border text-xs font-semibold text-brand-dark focus:outline-none focus:ring-1 focus:ring-brand-amber">
+              <option value="auto">⚡ Auto (Role-Optimized)</option>
+              <option value="gemini-3.5-flash">gemini-3.5-flash (General Tasks)</option>
+              <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Complex Tasks)</option>
+              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Fast Tasks)</option>
+            </select>
+          </div>
+
+          <button onclick="clearChatThread()" class="px-3 py-1.5 rounded-xl bg-white border border-brand-border hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-brand-muted transition-all flex items-center gap-1">
+            <span>🗑️ Clear Thread</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Role Switcher Pills Bar -->
+      <div class="space-y-1.5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-brand-muted">Select Specialist Agent Persona:</span>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          
+          <button id="roleBtn-growth_strategist" onclick="switchCopilotRole('growth_strategist')" class="p-3 rounded-2xl border-2 border-brand-amber bg-amber-50/70 text-left transition-all flex flex-col justify-between shadow-xs">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-base">🎯</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-200 text-brand-dark">3.5 Flash</span>
+            </div>
+            <div class="font-heading text-xs font-bold text-brand-dark">Growth Strategist</div>
+            <div class="text-[10px] text-brand-muted truncate">Broadcasts & Flash Sales</div>
+          </button>
+
+          <button id="roleBtn-systems_architect" onclick="switchCopilotRole('systems_architect')" class="p-3 rounded-2xl border border-brand-border bg-white hover:border-brand-amber/60 text-left transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-base">⚙️</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-800">3.1 Pro</span>
+            </div>
+            <div class="font-heading text-xs font-bold text-brand-dark">Systems Architect</div>
+            <div class="text-[10px] text-brand-muted truncate">Pipelines & Drip Rate</div>
+          </button>
+
+          <button id="roleBtn-rapid_copywriter" onclick="switchCopilotRole('rapid_copywriter')" class="p-3 rounded-2xl border border-brand-border bg-white hover:border-brand-amber/60 text-left transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-base">⚡</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-800">3.1 Lite</span>
+            </div>
+            <div class="font-heading text-xs font-bold text-brand-dark">Rapid Copywriter</div>
+            <div class="text-[10px] text-brand-muted truncate">Subject Lines & Hooks</div>
+          </button>
+
+          <button id="roleBtn-retention_coach" onclick="switchCopilotRole('retention_coach')" class="p-3 rounded-2xl border border-brand-border bg-white hover:border-brand-amber/60 text-left transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-base">👑</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">3.5 Flash</span>
+            </div>
+            <div class="font-heading text-xs font-bold text-brand-dark">Retention Coach</div>
+            <div class="text-[10px] text-brand-muted truncate">Win-Back & VIP Tiers</div>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Chat Canvas Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left: Multi-Turn Conversation Thread -->
+        <div class="lg:col-span-8 space-y-4">
+          <div id="copilotChatFeed" class="h-96 overflow-y-auto p-4 sm:p-5 bg-brand-sand/50 rounded-2xl border border-brand-border space-y-4 text-xs scroll-smooth">
+            <!-- Initial Welcome Greeting -->
+            <div class="bg-white p-4 rounded-2xl border border-brand-border shadow-xs max-w-xl space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-brand-clay flex items-center gap-1.5">
+                  <span id="initialGreetingAvatar">🎯</span>
+                  <span id="initialGreetingRole">Growth Marketing Strategist</span>
+                </span>
+                <span class="text-[10px] text-brand-muted font-mono">Ready</span>
+              </div>
+              <p class="text-brand-dark leading-relaxed">
+                Hello! I'm your Growth Marketing Co-Pilot powered by Gemini. I can strategize your upcoming weekend campaigns, draft anti-spam email copy with video embeds, or plan precision re-engagement cadences. What would you like to build together?
+              </p>
+            </div>
+          </div>
+
+          <!-- Typing / Status Indicator -->
+          <div id="copilotThinkingBar" class="hidden px-4 py-2 bg-amber-50 rounded-xl border border-amber-200 text-xs text-brand-clay flex items-center gap-2 animate-pulse">
+            <span class="w-2 h-2 rounded-full bg-brand-amber animate-ping"></span>
+            <span>Generating strategic response with Gemini...</span>
+          </div>
+
+          <!-- Chat Input Form -->
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <input id="copilotInput" type="text" onkeydown="if(event.key==='Enter') sendCopilotMsg()" class="flex-1 px-4 py-3 rounded-2xl bg-white border border-brand-border text-xs text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/40 shadow-xs" placeholder="Ask for a campaign strategy, email subject lines, or n8n pipeline setup..." />
+              <button id="copilotSendBtn" onclick="sendCopilotMsg()" class="px-6 py-3 rounded-2xl bg-brand-amber hover:bg-brand-clay text-white font-bold text-xs transition-all shadow-sm flex items-center gap-1.5">
+                <span>Send</span>
+                <span>➔</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-brand-muted px-1">
+              <span>Press <kbd class="px-1.5 py-0.5 rounded bg-brand-sand border border-brand-border font-mono text-[10px]">Enter</kbd> to submit</span>
+              <span id="chatTurnCounter" class="font-mono">Turn: 0 messages</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Role Starter Chips & Context Deck -->
+        <div class="lg:col-span-4 space-y-4 bg-brand-sand/60 p-5 rounded-2xl border border-brand-border">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-dark block mb-1">⚡ Role Starter Prompts</span>
+            <p class="text-[11px] text-brand-muted mb-3">Click any prompt to launch into this agent persona:</p>
+            
+            <div id="roleStarterChipsContainer" class="space-y-2">
+              <!-- Injected via copilot.js -->
+            </div>
+          </div>
+
+          <!-- Quick Pipeline Bridge -->
+          <div class="p-3.5 bg-white rounded-xl border border-brand-border space-y-2 text-xs">
+            <span class="font-bold text-brand-dark block">🔗 One-Click Action Bridges</span>
+            <p class="text-brand-muted text-[11px] leading-relaxed">
+              Copy advice directly to the <strong>Campaign Dispatcher</strong> or <strong>In-Store Standee Studio</strong>.
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="./campaigns.html" class="text-center py-1.5 rounded-lg bg-brand-sand hover:bg-amber-100 text-brand-clay font-bold text-[11px] transition-all">
+                📬 Dispatch Hub
+              </a>
+              <a href="./workflows.html" class="text-center py-1.5 rounded-lg bg-brand-sand hover:bg-amber-100 text-brand-clay font-bold text-[11px] transition-all">
+                ⚙️ Workflows
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <div id="sharedFooterContainer"></div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/copilot.js"></script>
+</body>
+</html>

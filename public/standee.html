@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoLink — In-Store QR Standee Studio</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js Library for instant dynamic vector QR generation -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            heading: ['"Outfit"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              amber: '#D97706',
+              warm: '#F59E0B',
+              clay: '#B45309',
+              sand: '#FAF5EF',
+              surface: '#FFFFFF',
+              card: '#FDFBF7',
+              border: '#E8DFD5',
+              dark: '#1C1917',
+              muted: '#78716C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-full flex flex-col bg-brand-sand">
+
+  <!-- Shared Header & Navigation -->
+  <div id="sharedHeaderContainer"></div>
+  <div id="sharedNavContainer"></div>
+
+  <!-- Main Viewport Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <section class="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-sm space-y-6">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border/60 pb-5">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">📱</span>
+            <div>
+              <h1 class="font-heading text-xl sm:text-2xl font-bold text-brand-dark">In-Store QR Standee Studio</h1>
+              <p class="text-xs text-brand-muted mt-0.5">Design print-ready acrylic table tents, window clings, and mirror signs with automatic reward QR codes.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Standee Form Factors -->
+        <div class="flex items-center bg-brand-sand p-1 rounded-2xl border border-brand-border">
+          <button id="standeeBtn-4x6" onclick="setStandeeFormat('4x6')" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-white text-brand-dark shadow-xs transition-all">
+            4" x 6" Acrylic Tent
+          </button>
+          <button id="standeeBtn-5x7" onclick="setStandeeFormat('5x7')" class="px-3 py-1.5 text-xs font-bold rounded-xl text-brand-muted hover:text-brand-dark transition-all">
+            5" x 7" Table Stand
+          </button>
+          <button id="standeeBtn-cling" onclick="setStandeeFormat('cling')" class="px-3 py-1.5 text-xs font-bold rounded-xl text-brand-muted hover:text-brand-dark transition-all">
+            Window Cling
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left Standee Customizer Form -->
+        <div class="lg:col-span-5 space-y-4 bg-brand-sand/60 p-5 rounded-2xl border border-brand-border">
+          <h2 class="font-heading text-sm font-bold text-brand-dark">🎨 Custom Copy & Styling</h2>
+          
+          <div>
+            <label class="block text-[11px] font-bold text-brand-dark uppercase tracking-wider mb-1">Standee Top Headline</label>
+            <input id="standeeHeadlineInput" type="text" oninput="updateStandeePreviewText()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-brand-border text-xs text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30" value="Exclusive Guest Perk" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-brand-dark uppercase tracking-wider mb-1">Incentive / Reward Hook</label>
+            <input id="standeeOfferInput" type="text" oninput="updateStandeePreviewText()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-brand-border text-xs text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30" value="$75 Off In-Office Laser Whitening" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-brand-dark uppercase tracking-wider mb-1">Call-To-Action (Bottom)</label>
+            <input id="standeeCtaInput" type="text" oninput="updateStandeePreviewText()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-brand-border text-xs text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30" value="Scan with phone camera to claim instant perk" />
+          </div>
+
+          <div class="pt-2 space-y-2">
+            <button onclick="printStandeeSheet()" class="w-full py-3 rounded-xl bg-brand-dark hover:bg-neutral-800 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2">
+              <span>🖨️ Print Standee Display (PDF)</span>
+            </button>
+            <button onclick="renderStandeeQr()" class="w-full py-2.5 rounded-xl bg-white border border-brand-border hover:bg-brand-sand text-brand-dark font-bold text-xs transition-all flex items-center justify-center gap-2">
+              <span>🔄 Re-generate QR Destination</span>
+            </button>
+          </div>
+
+          <div class="p-3 bg-white rounded-xl border border-brand-border text-xs text-brand-muted space-y-1">
+            <div class="font-bold text-brand-dark">💡 Placement Advice:</div>
+            <p class="text-[11px] leading-relaxed">
+              Place at check-in counter, treatment room mirrors, or bedside tables. Customers scan during 2–5 minute waiting intervals.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Print-Ready Acrylic Standee Mockup -->
+        <div class="lg:col-span-7 flex flex-col items-center justify-center p-6 bg-brand-sand/40 rounded-3xl border border-brand-border">
+          
+          <!-- Standee Acrylic Physical Canvas Container -->
+          <div id="standeeVisualContainer" style="width: 300px; height: 440px;" class="bg-white rounded-2xl p-6 border-4 border-white shadow-2xl relative flex flex-col items-center justify-between text-center transition-all duration-300">
+            
+            <!-- Realistic Acrylic Glare Effect -->
+            <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-white/40 pointer-events-none rounded-xl"></div>
+            
+            <!-- Acrylic Standee Header -->
+            <div class="space-y-1 w-full relative z-10">
+              <div class="text-[10px] font-extrabold uppercase tracking-widest text-brand-amber">ECHO LINK VIP</div>
+              <h3 id="previewStandeeHeadline" class="font-heading text-lg font-extrabold text-brand-dark leading-snug">
+                🦷 Dental & Oral Health VIP Perks
+              </h3>
+            </div>
+
+            <!-- Dynamic QR Code Target Container -->
+            <div class="p-3 bg-white rounded-2xl shadow-md border border-neutral-100 flex items-center justify-center relative z-10">
+              <div id="standeeQrCodeTarget" class="w-[140px] h-[140px] flex items-center justify-center">
+                <!-- QR Code vector drawn here -->
+              </div>
+            </div>
+
+            <!-- Standee Offer & Instructions -->
+            <div class="space-y-1 w-full relative z-10">
+              <div id="previewStandeeOffer" class="font-heading text-sm font-bold text-brand-clay leading-snug">
+                $75 Off In-Office Laser Whitening
+              </div>
+              <p id="previewStandeeCta" class="text-[10px] text-brand-muted max-w-[200px] mx-auto leading-tight">
+                Scan with phone camera to claim instant perk
+              </p>
+              <div class="pt-2 text-[9px] text-neutral-400 font-mono">
+                No app download required • Instant SMS/Email Pass
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Base Plate of Standee for 3D realism -->
+          <div class="w-64 h-3 bg-neutral-300 rounded-full shadow-md mt-2 border border-neutral-400/40"></div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <div id="sharedFooterContainer"></div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/standee.js"></script>
+</body>
+</html>

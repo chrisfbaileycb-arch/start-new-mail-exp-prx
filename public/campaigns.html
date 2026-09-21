@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoLink — Outbound Email Dispatch & Anti-Spam Auditor</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            heading: ['"Outfit"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              amber: '#D97706',
+              warm: '#F59E0B',
+              clay: '#B45309',
+              sand: '#FAF5EF',
+              surface: '#FFFFFF',
+              card: '#FDFBF7',
+              border: '#E8DFD5',
+              dark: '#1C1917',
+              muted: '#78716C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-full flex flex-col bg-brand-sand">
+
+  <!-- Shared Header & Navigation -->
+  <div id="sharedHeaderContainer"></div>
+  <div id="sharedNavContainer"></div>
+
+  <!-- Main Viewport Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <section class="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-sm space-y-6">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border/60 pb-5">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-amber-100 text-brand-clay flex items-center justify-center text-lg font-bold">📬</span>
+            <div>
+              <h1 class="font-heading text-xl sm:text-2xl font-bold text-brand-dark">Outbound Email Dispatch & Anti-Spam Auditor</h1>
+              <p class="text-xs text-brand-muted mt-0.5">Send high-converting email broadcasts with video embeds, SPF/DKIM verification, and spam audits.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Provider Selector -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-brand-muted">Provider:</span>
+          <select id="dispatchProvider" class="px-3 py-1.5 rounded-xl bg-brand-sand border border-brand-border text-xs font-semibold text-brand-dark">
+            <option value="sandbox">🛡️ Safe Sandbox Mode</option>
+            <option value="resend">Resend API</option>
+            <option value="sendgrid">SendGrid</option>
+            <option value="smtp">Custom SMTP Server</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left Composer Form -->
+        <div class="lg:col-span-7 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-brand-dark uppercase tracking-wider mb-1">Target Test Recipient</label>
+            <input id="recipientEmailInput" type="email" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-brand-border text-xs font-semibold text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30" value="vip-guest@example.com" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-brand-dark uppercase tracking-wider mb-1">Subject Line</label>
+            <input id="emailSubjectInput" type="text" oninput="auditSpamScore()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-brand-border text-xs font-semibold text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30" value="✨ Prioritize Your Smile: $75 Whitening Voucher & Sonic Brush Perk" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-brand-dark uppercase tracking-wider mb-1">Email Body Copy</label>
+            <textarea id="emailBodyInput" rows="7" oninput="auditSpamScore()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-brand-border text-xs text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30 resize-none font-mono"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <button onclick="dispatchOutboundEmail()" class="px-6 py-3 rounded-xl bg-brand-amber hover:bg-brand-clay text-white font-bold text-xs shadow-md shadow-brand-amber/20 transition-all flex items-center gap-2">
+              <span>🚀 Dispatch Email Campaign</span>
+            </button>
+            <button onclick="resetSampleEmailContent()" class="text-xs font-bold text-brand-clay hover:underline">
+              ↺ Load Industry Template
+            </button>
+          </div>
+
+          <div id="dispatchFeedback" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+            ✓ Campaign queued and dispatched successfully!
+          </div>
+
+          <!-- Dispatches Log -->
+          <div class="pt-4 border-t border-brand-border/60 space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-muted block">Recent Outbound Dispatches:</span>
+            <div id="recentDispatchesFeed" class="space-y-2">
+              <!-- Injected by campaigns.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Deliverability Auditor -->
+        <div class="lg:col-span-5 space-y-4 bg-brand-sand/60 p-5 rounded-2xl border border-brand-border">
+          <h2 class="font-heading text-sm font-bold text-brand-dark flex items-center justify-between">
+            <span>🛡️ Deliverability & Spam Audit</span>
+            <span id="spamScoreBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">98 / 100 Safe</span>
+          </h2>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="p-2.5 bg-white rounded-xl border border-brand-border flex items-center justify-between">
+              <span class="text-brand-muted">SPF & DKIM Proxy Signing</span>
+              <span class="font-bold text-emerald-600">✓ Authenticated</span>
+            </div>
+            <div class="p-2.5 bg-white rounded-xl border border-brand-border flex items-center justify-between">
+              <span class="text-brand-muted">Spam Trigger Keywords</span>
+              <span id="spamKeywordStatus" class="font-bold text-emerald-600">✓ Clean (0 triggers)</span>
+            </div>
+            <div class="p-2.5 bg-white rounded-xl border border-brand-border flex items-center justify-between">
+              <span class="text-brand-muted">Video Embed Compatibility</span>
+              <span class="font-bold text-emerald-600">✓ Universal HTML5</span>
+            </div>
+            <div class="p-2.5 bg-white rounded-xl border border-brand-border flex items-center justify-between">
+              <span class="text-brand-muted">Anti-Abuse Voucher Validation</span>
+              <span class="font-bold text-emerald-600">✓ Single-Use Signed</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 bg-white rounded-xl border border-brand-border text-xs text-brand-muted leading-relaxed space-y-2">
+            <div>
+              💡 <strong>Slow-Trickle Pacing:</strong> Messages will be dispatched in compliant 15–20 message/hour windows to maintain high domain sender reputation and inbox delivery.
+            </div>
+            <div>
+              🔒 <strong>Voucher Cryptography:</strong> All generated voucher tokens contain HMAC-SHA256 signatures preventing unauthorized forging or replay attacks.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <div id="sharedFooterContainer"></div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/campaigns.js"></script>
+</body>
+</html>

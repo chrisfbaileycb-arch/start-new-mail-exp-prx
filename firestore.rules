@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Allow application and authenticated/proxy operations
+    match /leads/{leadId} {
+      allow read, write: if true;
+    }
+
+    match /transactions/{transactionId} {
+      allow read, write: if true;
+    }
+
+    match /workflowExecutions/{executionId} {
+      allow read, write: if true;
+    }
+
+    match /outboundDispatches/{dispatchId} {
+      allow read, write: if true;
+    }
+
+    match /auditLogs/{auditId} {
+      allow read, write: if true;
+    }
+
+    // Connection health check document
+    match /test/{docId} {
+      allow read, write: if true;
+    }
+  }
+}

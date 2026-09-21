@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoLink — Automated Rebooking & Retention Workflows</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            heading: ['"Outfit"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              amber: '#D97706',
+              warm: '#F59E0B',
+              clay: '#B45309',
+              sand: '#FAF5EF',
+              surface: '#FFFFFF',
+              card: '#FDFBF7',
+              border: '#E8DFD5',
+              dark: '#1C1917',
+              muted: '#78716C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-full flex flex-col bg-brand-sand">
+
+  <!-- Shared Header & Navigation -->
+  <div id="sharedHeaderContainer"></div>
+  <div id="sharedNavContainer"></div>
+
+  <!-- Main Viewport Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <section class="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-sm space-y-6">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border/60 pb-5">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-amber-100 text-brand-clay flex items-center justify-center text-lg font-bold">⚙️</span>
+            <div>
+              <h1 class="font-heading text-xl sm:text-2xl font-bold text-brand-dark">Automated Rebooking & Retention Cadences</h1>
+              <p class="text-xs text-brand-muted mt-0.5">Hands-free customer lifecycle automations triggered by store visits, QR scans, and calendar intervals.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            Firestore Persistence Active
+          </span>
+        </div>
+      </div>
+
+      <!-- 4 Core Workflows Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Workflow 1: Gratitude Loop -->
+        <div class="p-6 bg-brand-sand/60 rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">+2 Hours Post-Visit</span>
+              <span class="text-[11px] font-bold text-emerald-600 flex items-center gap-1">● Active & Connected</span>
+            </div>
+            <h2 class="font-heading text-base font-bold text-brand-dark">Gratitude Loop & 8s Care Video</h2>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              Sends an immediate thank-you note with an embedded 8-second video, aftercare instructions, and an invitation to leave a Google Review.
+            </p>
+          </div>
+          <button onclick="executeLiveWorkflow('gratitude-loop')" id="btn-wf-gratitude-loop" class="w-full py-2.5 rounded-xl bg-white border border-brand-border hover:bg-brand-amber hover:text-white font-bold text-xs transition-all shadow-xs flex items-center justify-center gap-2">
+            <span>⚡ Execute Live Gratitude Loop</span>
+          </button>
+        </div>
+
+        <!-- Workflow 2: Rebooking Sequence -->
+        <div class="p-6 bg-brand-sand/60 rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200">+4 Weeks Cadence</span>
+              <span class="text-[11px] font-bold text-emerald-600 flex items-center gap-1">● Active & Connected</span>
+            </div>
+            <h2 class="font-heading text-base font-bold text-brand-dark">Precision Rebooking Sequence</h2>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              Automatically invites past guests to reserve their upcoming haircut, dental checkup, or home maintenance with exclusive rebooking vouchers.
+            </p>
+          </div>
+          <button onclick="executeLiveWorkflow('slow-trickle-drip')" id="btn-wf-slow-trickle-drip" class="w-full py-2.5 rounded-xl bg-white border border-brand-border hover:bg-brand-amber hover:text-white font-bold text-xs transition-all shadow-xs flex items-center justify-center gap-2">
+            <span>⚡ Execute Live Rebooking Sequence</span>
+          </button>
+        </div>
+
+        <!-- Workflow 3: CRM Sync -->
+        <div class="p-6 bg-brand-sand/60 rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-200">+60 Days Inactive</span>
+              <span class="text-[11px] font-bold text-emerald-600 flex items-center gap-1">● Active & Connected</span>
+            </div>
+            <h2 class="font-heading text-base font-bold text-brand-dark">Customer Ingestion & Normalizer (CRM Sync)</h2>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              Ingests transaction and in-store customer check-ins, hashes PII, and updates loyalty progression in Firestore.
+            </p>
+          </div>
+          <button onclick="executeLiveWorkflow('crm-sync')" id="btn-wf-crm-sync" class="w-full py-2.5 rounded-xl bg-white border border-brand-border hover:bg-brand-amber hover:text-white font-bold text-xs transition-all shadow-xs flex items-center justify-center gap-2">
+            <span>⚡ Execute CRM Sync Pipeline</span>
+          </button>
+        </div>
+
+        <!-- Workflow 4: VIP Loyalty Progression -->
+        <div class="p-6 bg-brand-sand/60 rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-md border border-purple-200">Weekly Audit</span>
+              <span class="text-[11px] font-bold text-emerald-600 flex items-center gap-1">● Active & Connected</span>
+            </div>
+            <h2 class="font-heading text-base font-bold text-brand-dark">VIP Loyalty Tier Progression</h2>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              Evaluates repeat customer transaction frequency, upgrades qualifying guests to Gold/Platinum tiers, and unlocks quarterly bonus perks.
+            </p>
+          </div>
+          <button onclick="executeLiveWorkflow('vip-weekly')" id="btn-wf-vip-weekly" class="w-full py-2.5 rounded-xl bg-white border border-brand-border hover:bg-brand-amber hover:text-white font-bold text-xs transition-all shadow-xs flex items-center justify-center gap-2">
+            <span>⚡ Execute VIP Tier Audit</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Real-Time Workflow Execution Console & Firestore Live Feed -->
+      <div class="mt-6 border border-brand-border rounded-2xl p-5 bg-white space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border/60 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h3 class="font-heading text-sm font-bold text-brand-dark">Live Workflow Execution Engine (Firebase Firestore Backed)</h3>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Connected & Persisted</span>
+            <button onclick="fetchWorkflowExecutionHistory()" class="px-2.5 py-1 rounded-lg bg-brand-sand hover:bg-brand-border text-brand-dark font-medium text-[11px] transition-all">🔄 Refresh Log</button>
+          </div>
+        </div>
+
+        <!-- Execution Status Banner -->
+        <div id="workflowLiveStatus" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 space-y-1">
+          <div class="flex items-center justify-between">
+            <span id="wfStatusTitle">✓ Pipeline Executed Successfully</span>
+            <span id="wfStatusTime" class="text-[10px] text-emerald-600 font-mono">Just now</span>
+          </div>
+          <p id="wfStatusDetail" class="text-emerald-700 font-normal">All 4 nodes completed and verified with Firebase Firestore snapshot.</p>
+        </div>
+
+        <!-- Step-by-Step Node Execution Feed -->
+        <div id="workflowStepsFeed" class="space-y-2">
+          <div class="p-3 bg-brand-sand/50 rounded-xl border border-brand-border text-xs text-brand-muted flex items-center justify-between">
+            <span>Ready to execute. Click any "Execute Live" button above to trigger an end-to-end automation pipeline.</span>
+            <span class="font-mono text-[10px] bg-white px-2 py-0.5 rounded border border-brand-border">Idle</span>
+          </div>
+        </div>
+
+        <!-- Firestore Stored Executions History -->
+        <div class="pt-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-muted block mb-2">Recent Firestore Workflow Executions:</span>
+          <div id="firestoreExecutionsHistory" class="space-y-1.5 max-h-48 overflow-y-auto pr-1 text-xs">
+            <div class="p-2 bg-brand-sand/30 rounded-lg text-brand-muted text-[11px]">Loading persistent execution logs...</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <div id="sharedFooterContainer"></div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/workflows.js"></script>
+</body>
+</html>

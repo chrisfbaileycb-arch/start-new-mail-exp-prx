@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "Captured guest, visitor, or patron leads from in-store QR code standees and game opt-ins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "source": { "type": "string" },
+        "couponCode": { "type": "string" },
+        "businessCategory": { "type": "string" },
+        "gameType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "source", "createdAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "POS or imported normalized customer transactions used for RFMD loyalty and rebooking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "guestPhoneOrEmail": { "type": "string" },
+        "guestName": { "type": "string" },
+        "amountCents": { "type": "number" },
+        "businessCategory": { "type": "string" },
+        "orderChannel": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "guestPhoneOrEmail", "amountCents", "timestamp"]
+    },
+    "WorkflowExecution": {
+      "title": "WorkflowExecution",
+      "description": "Executed lifecycle automations and step-by-step pipeline runs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "workflowKey": { "type": "string" },
+        "workflowTitle": { "type": "string" },
+        "status": { "type": "string" },
+        "currentStepIndex": { "type": "number" },
+        "totalSteps": { "type": "number" },
+        "businessCategory": { "type": "string" },
+        "triggerPayload": { "type": "object" },
+        "stepResults": { "type": "array" },
+        "executedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workflowKey", "status", "executedAt"]
+    },
+    "OutboundDispatch": {
+      "title": "OutboundDispatch",
+      "description": "Outbound email or SMS campaigns dispatched through slow-trickle anti-spam pipelines.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "recipient": { "type": "string" },
+        "subject": { "type": "string" },
+        "bodySnippet": { "type": "string" },
+        "videoId": { "type": "string" },
+        "businessCategory": { "type": "string" },
+        "pacingRate": { "type": "string" },
+        "spamScore": { "type": "number" },
+        "status": { "type": "string" },
+        "dispatchedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipient", "subject", "status", "dispatchedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Security, opt-in, voucher verification, and privacy compliance events.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "eventType": { "type": "string" },
+        "entityId": { "type": "string" },
+        "details": { "type": "object" },
+        "clientIp": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "eventType", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "entity": "Lead",
+      "description": "Collection of all guest check-ins and coupon redemptions."
+    },
+    "/transactions/{transactionId}": {
+      "entity": "Transaction",
+      "description": "Collection of recorded sales and RFM input transactions."
+    },
+    "/workflowExecutions/{executionId}": {
+      "entity": "WorkflowExecution",
+      "description": "Active and completed automated rebooking workflow runs."
+    },
+    "/outboundDispatches/{dispatchId}": {
+      "entity": "OutboundDispatch",
+      "description": "Logged outbound email and SMS broadcasts."
+    },
+    "/auditLogs/{auditId}": {
+      "entity": "AuditLog",
+      "description": "System compliance and operational trace log entries."
+    }
+  }
+}

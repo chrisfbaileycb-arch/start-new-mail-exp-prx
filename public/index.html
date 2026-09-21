@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoLink — Local Business Retention Engine</title>
+  <!-- Shared Global Stylesheet -->
+  <link rel="stylesheet" href="./css/styles.css" />
+  <!-- Tailwind CDN for utility classes -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            heading: ['"Outfit"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              amber: '#D97706',
+              warm: '#F59E0B',
+              clay: '#B45309',
+              sand: '#FAF5EF',
+              surface: '#FFFFFF',
+              card: '#FDFBF7',
+              border: '#E8DFD5',
+              dark: '#1C1917',
+              muted: '#78716C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-full flex flex-col bg-brand-sand">
+
+  <!-- Shared Header & Navigation (Injected by app.js) -->
+  <div id="sharedHeaderContainer"></div>
+  <div id="sharedNavContainer"></div>
+
+  <!-- Page Content: Overview & Feature Gateway -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
+    
+    <!-- Hero Banner with Direct Navigation CTAs -->
+    <section class="bg-white rounded-3xl p-6 sm:p-10 border border-brand-border shadow-sm space-y-6 relative overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-amber/10 rounded-full blur-3xl pointer-events-none"></div>
+      
+      <div class="max-w-3xl space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-brand-clay border border-amber-200 text-xs font-bold">
+          <span>⚡ Direct Deployment Ready • Static Multi-Page Architecture</span>
+        </div>
+        <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-brand-dark tracking-tight leading-tight">
+          Turn First-Time Foot Traffic Into High-Frequency Repeat Customers.
+        </h1>
+        <p class="text-sm sm:text-base text-brand-muted leading-relaxed">
+          EchoLink combines 7–10s promotional AI video clips, interactive in-store engagement games, dynamic acrylic QR standees, and hands-free lifecycle automations backed by Firebase Firestore.
+        </p>
+
+        <!-- Quick Gateway Links -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a href="./dashboard.html" class="px-5 py-3 rounded-2xl bg-brand-amber hover:bg-brand-clay text-white font-bold text-xs sm:text-sm shadow-md shadow-brand-amber/20 transition-all flex items-center gap-2">
+            <span>🎬 Launch AI Video Studio</span>
+            <span>➔</span>
+          </a>
+          <a href="./workflows.html" class="px-5 py-3 rounded-2xl bg-brand-dark hover:bg-neutral-800 text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-2">
+            <span>⚙️ View Active Workflows</span>
+          </a>
+          <a href="./games.html" class="px-5 py-3 rounded-2xl bg-white border border-brand-border hover:bg-brand-sand text-brand-dark font-bold text-xs sm:text-sm transition-all flex items-center gap-2">
+            <span>🎮 Try Engagement Games</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Modular View Cards (Bento Navigation Hub) -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-brand-dark">Modular Page Architecture</h2>
+          <p class="text-xs text-brand-muted">Each screen operates as an independent, standalone HTML document with state synchronization.</p>
+        </div>
+        <span class="text-xs font-bold text-brand-clay bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+          8 Core Modules
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        
+        <!-- Card 1: Dashboard / AI Video -->
+        <a href="./dashboard.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-brand-clay flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+              🎬
+            </div>
+            <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">AI Video Studio</h3>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              Generate 7–10s promotional video clips in 16:9 widescreen or 9:16 vertical reels with MiniMax and HeyGen engines.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Open Studio ➔</span>
+        </a>
+
+        <!-- Card 2: Outbound Dispatch -->
+        <a href="./campaigns.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+              📬
+            </div>
+            <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">Campaign Dispatcher</h3>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              Send broadcasts with live anti-spam audits (98/100 safe), video embeds, and slow-trickle pacing at 15–20 emails/hour.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Open Dispatcher ➔</span>
+        </a>
+
+        <!-- Card 3: Rebooking Automations -->
+        <a href="./workflows.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+              ⚙️
+            </div>
+            <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">Rebooking Workflows</h3>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              4 lifecycle cadences with real-time multi-node execution engine and live Firebase Firestore state persistence.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Execute Pipelines ➔</span>
+        </a>
+
+        <!-- Card 4: AI Co-Pilot -->
+        <a href="./copilot.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+              🤖
+            </div>
+            <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">AI Co-Pilot (Gemini)</h3>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              4 specialist agent personas (Growth Strategist, Systems Architect, Copywriter, Retention Coach) with multi-turn chat.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Consult Co-Pilot ➔</span>
+        </a>
+
+        <!-- Card 5: Orders & Leads -->
+        <a href="./orders.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+              📋
+            </div>
+            <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">Orders & Leads Hub</h3>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              Customer check-in ingester, CSV batch importer, phone/email deduplication engine, and honeypot spam protection.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">View Check-Ins ➔</span>
+        </a>
+
+        <!-- Card 6: Engagement Games -->
+        <a href="./games.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+              🎮
+            </div>
+            <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">4 Reception Games</h3>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              Interactive scratch card, mystery box, 3-reel slot machine, and memory match with instant single-use voucher generation.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Play & Test ➔</span>
+        </a>
+
+        <!-- Card 7: QR Standee Studio -->
+        <a href="./standee.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+              📱
+            </div>
+            <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">In-Store QR Standee</h3>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              Print-ready 4"x6" and 5"x7" acrylic table tents, window clings, and mirror cards with instant smartphone camera recognition.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Customize Standee ➔</span>
+        </a>
+
+        <!-- Card 8: System Settings -->
+        <a href="./settings.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-neutral-200 text-neutral-800 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+              🔧
+            </div>
+            <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">Settings & Telemetry</h3>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              Firebase Firestore collection health, API endpoints, rate limiter settings, and compliance audit trail inspection.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Inspect System ➔</span>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- Sector Customizer Preview -->
+    <section class="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-brand-border/60 pb-3">
+        <div>
+          <h3 class="font-heading text-lg font-bold text-brand-dark">Active Sector Preset Preview</h3>
+          <p class="text-xs text-brand-muted">Selecting an industry sector instantly propagates templates, vouchers, and copy across all 8 pages.</p>
+        </div>
+        <span id="overviewActivePill" class="text-xs font-bold px-3 py-1 rounded-full bg-brand-sand border border-brand-border text-brand-dark">
+          Active Sector
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+        <div class="p-3.5 bg-brand-sand/60 rounded-xl border border-brand-border space-y-1">
+          <span class="font-bold text-brand-muted uppercase text-[10px]">Sample Video Title:</span>
+          <div id="overviewVideoTitle" class="font-semibold text-brand-dark">Loading...</div>
+        </div>
+        <div class="p-3.5 bg-brand-sand/60 rounded-xl border border-brand-border space-y-1">
+          <span class="font-bold text-brand-muted uppercase text-[10px]">Standee Offer:</span>
+          <div id="overviewStandeeOffer" class="font-semibold text-brand-dark">Loading...</div>
+        </div>
+        <div class="p-3.5 bg-brand-sand/60 rounded-xl border border-brand-border space-y-1">
+          <span class="font-bold text-brand-muted uppercase text-[10px]">Retention Pro-Tip:</span>
+          <div id="overviewProTip" class="font-semibold text-brand-muted">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Shared Footer Container -->
+  <div id="sharedFooterContainer"></div>
+
+  <!-- Shared App Core Script -->
+  <script src="./js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initSharedNav('overview');
+      renderSharedFooter();
+      updateOverviewSectorPreview(getStoredCategory());
+    });
+
+    window.addEventListener('categoryChanged', (e) => {
+      updateOverviewSectorPreview(e.detail.categoryId);
+    });
+
+    function updateOverviewSectorPreview(catId) {
+      const profile = INDUSTRY_PROFILES[catId] || INDUSTRY_PROFILES['dental_health'];
+      const pill = document.getElementById('overviewActivePill');
+      const vTitle = document.getElementById('overviewVideoTitle');
+      const sOffer = document.getElementById('overviewStandeeOffer');
+      const pTip = document.getElementById('overviewProTip');
+
+      if (pill) pill.textContent = `${profile.emoji} ${profile.name}`;
+      if (vTitle) vTitle.textContent = profile.sampleVideoTitle;
+      if (sOffer) sOffer.textContent = profile.sampleRewardHighlight;
+      if (pTip) pTip.textContent = profile.sampleProTip;
+    }
+  </script>
+</body>
+</html>

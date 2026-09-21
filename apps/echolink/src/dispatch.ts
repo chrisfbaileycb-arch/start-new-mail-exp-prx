@@ -40,16 +40,22 @@ export interface DispatchMessage {
 }
 
 export const SendEmailSchema = z.object({
-  recipientEmail: z.string().email(),
+  recipientEmail: z.string().email().optional(),
+  to: z.string().email().optional(),
   recipientName: z.string().optional().default('Valued Guest'),
   subject: z.string().min(3).max(200),
   preheader: z.string().optional().default(''),
   htmlBody: z.string().min(5),
   provider: z.enum(['sandbox', 'resend', 'sendgrid', 'smtp', 'supabase_webhook']).default('sandbox'),
   videoEmbedAttached: z.boolean().default(false),
+  videoId: z.string().optional(),
+  businessCategory: z.string().optional(),
   campaignType: z.enum(['welcome', 'cadence_touchup', 'flash_sale', 'vip_appreciation', 'custom']).default('welcome'),
   apiKey: z.string().optional(),
-});
+}).transform((data) => ({
+  ...data,
+  recipientEmail: data.recipientEmail || data.to || 'guest@example.com',
+}));
 
 export type SendEmailRequest = z.infer<typeof SendEmailSchema>;
 

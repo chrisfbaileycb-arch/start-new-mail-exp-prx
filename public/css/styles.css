@@ -1,0 +1,191 @@
+/* ==========================================================================
+   EchoLink / Expo Mail Proxy — Shared Global Stylesheet
+   Styles for Clean Multi-Page HTML Architecture
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --color-brand-amber: #D97706;
+  --color-brand-warm: #F59E0B;
+  --color-brand-clay: #B45309;
+  --color-brand-sand: #FAF5EF;
+  --color-brand-surface: #FFFFFF;
+  --color-brand-card: #FDFBF7;
+  --color-brand-border: #E8DFD5;
+  --color-brand-dark: #1C1917;
+  --color-brand-muted: #78716C;
+}
+
+html, body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  color: var(--color-brand-dark);
+  background-color: var(--color-brand-sand);
+  min-height: 100%;
+}
+
+.font-heading {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* ── Custom Scrollbars ──────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 113, 108, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 113, 108, 0.45);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ── Navigation & Header ────────────────────────────────────────────────── */
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  color: var(--color-brand-muted);
+  text-decoration: none;
+  transition: all 0.15s ease-in-out;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  color: var(--color-brand-dark);
+  background-color: var(--color-brand-sand);
+}
+
+.nav-link.active {
+  background-color: var(--color-brand-amber);
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px 0 rgba(217, 119, 6, 0.25);
+}
+
+/* ── Interactive Scratch Card ───────────────────────────────────────────── */
+.scratch-container {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#scratchCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 1rem;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* ── Slot Machine Reels ─────────────────────────────────────────────────── */
+.slot-reel {
+  height: 110px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.2s ease-out;
+}
+
+.slot-spinning {
+  animation: slotBlur 0.1s infinite linear;
+}
+
+@keyframes slotBlur {
+  0% { transform: translateY(0); filter: blur(0px); }
+  50% { transform: translateY(-15px); filter: blur(3px); }
+  100% { transform: translateY(0); filter: blur(0px); }
+}
+
+/* ── Memory Match Cards ─────────────────────────────────────────────────── */
+.memory-card {
+  perspective: 1000px;
+  cursor: pointer;
+}
+.memory-card-inner {
+  transition: transform 0.4s;
+  transform-style: preserve-3d;
+}
+.memory-card.flipped .memory-card-inner {
+  transform: rotateY(180deg);
+}
+.card-front, .card-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.card-front {
+  transform: rotateY(180deg);
+}
+
+/* ── Aspect Ratio Containers ────────────────────────────────────────────── */
+.aspect-video-16-9 {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+.aspect-video-9-16 {
+  aspect-ratio: 9 / 16;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+/* ── Animation Utilities ────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bubble-pulse {
+  animation: bubblePulse 2.4s infinite ease-in-out;
+}
+
+@keyframes bubblePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+/* ── Print Media Optimization (In-Store Standee Studio) ─────────────────── */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  header, nav, footer, .no-print, #expoToastContainer, #sharedHeaderContainer, #sharedNavContainer {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+  .print-only-target {
+    display: block !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

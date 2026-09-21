@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoLink — 4 Interactive Customer Engagement Games</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti Library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            heading: ['"Outfit"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              amber: '#D97706',
+              warm: '#F59E0B',
+              clay: '#B45309',
+              sand: '#FAF5EF',
+              surface: '#FFFFFF',
+              card: '#FDFBF7',
+              border: '#E8DFD5',
+              dark: '#1C1917',
+              muted: '#78716C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-full flex flex-col bg-brand-sand">
+
+  <!-- Shared Header & Navigation -->
+  <div id="sharedHeaderContainer"></div>
+  <div id="sharedNavContainer"></div>
+
+  <!-- Main Viewport Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <section class="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-sm space-y-6">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border/60 pb-5">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-amber-100 text-brand-clay flex items-center justify-center text-lg font-bold">🎮</span>
+            <div>
+              <h1 class="font-heading text-xl sm:text-2xl font-bold text-brand-dark">4 Interactive Engagement Games</h1>
+              <p class="text-xs text-brand-muted mt-0.5">Captures customer emails at reception or via QR code with instant single-use reward vouchers.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Sub-Selector -->
+        <div class="flex items-center bg-brand-sand p-1 rounded-2xl border border-brand-border overflow-x-auto no-scrollbar">
+          <button id="gameSubBtn-scratch" onclick="setGameType('scratch')" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-white text-brand-dark shadow-xs transition-all">
+            ✨ Scratch Card
+          </button>
+          <button id="gameSubBtn-mystery_box" onclick="setGameType('mystery_box')" class="px-3 py-1.5 text-xs font-bold rounded-xl text-brand-muted hover:text-brand-dark transition-all">
+            🎁 Mystery Box
+          </button>
+          <button id="gameSubBtn-slot_machine" onclick="setGameType('slot_machine')" class="px-3 py-1.5 text-xs font-bold rounded-xl text-brand-muted hover:text-brand-dark transition-all">
+            🎰 Slot Reels
+          </button>
+          <button id="gameSubBtn-match_flip" onclick="setGameType('match_flip')" class="px-3 py-1.5 text-xs font-bold rounded-xl text-brand-muted hover:text-brand-dark transition-all">
+            🃏 Memory Flip
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Game Container -->
+      <div class="max-w-2xl mx-auto bg-brand-sand/70 p-6 sm:p-8 rounded-3xl border border-brand-border text-center space-y-6">
+        
+        <div id="gameHeaderInfo" class="space-y-1.5">
+          <h2 id="gameActiveTitle" class="font-heading text-2xl font-extrabold text-brand-dark">✨ Digital Scratch & Reveal Card</h2>
+          <p id="gameActiveSubtitle" class="text-xs text-brand-muted max-w-md mx-auto">Use your finger or mouse to scratch off the protective foil and unveil your exclusive voucher reward!</p>
+        </div>
+
+        <!-- GAME 1: SCRATCH CARD CANVAS -->
+        <div id="gameWrapper-scratch" class="game-wrapper flex flex-col items-center justify-center">
+          <div class="scratch-container w-[340px] sm:w-[380px] h-[190px] rounded-2xl shadow-lg border border-brand-border bg-gradient-to-br from-amber-500 via-amber-600 to-brand-clay relative overflow-hidden flex flex-col items-center justify-center p-4 text-white">
+            <div class="text-4xl mb-1" id="scratchRewardEmoji">🦷</div>
+            <div class="font-heading text-lg font-bold tracking-tight text-white" id="scratchRewardName">$75 Off Professional In-Office Whitening</div>
+            <div class="text-xs text-amber-100 font-semibold mt-1">Single-Use Code: <span class="bg-black/30 px-2 py-0.5 rounded font-mono" id="scratchRewardCode">DENTAL75</span></div>
+            
+            <canvas id="scratchCanvas" width="380" height="190"></canvas>
+          </div>
+          <div class="mt-3 text-[11px] font-semibold text-brand-muted">
+            Scratch > 40% of the surface to claim voucher
+          </div>
+        </div>
+
+        <!-- GAME 2: MYSTERY BOX -->
+        <div id="gameWrapper-mystery_box" class="game-wrapper hidden">
+          <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+            <button onclick="pickMysteryBox(1)" class="p-5 rounded-2xl bg-white border border-brand-border hover:border-brand-amber hover:shadow-md transition-all group flex flex-col items-center gap-2">
+              <span class="text-4xl group-hover:scale-110 transition-transform">🎁</span>
+              <span class="text-xs font-bold text-brand-dark">Box #1</span>
+            </button>
+            <button onclick="pickMysteryBox(2)" class="p-5 rounded-2xl bg-white border border-brand-border hover:border-brand-amber hover:shadow-md transition-all group flex flex-col items-center gap-2">
+              <span class="text-4xl group-hover:scale-110 transition-transform">🎁</span>
+              <span class="text-xs font-bold text-brand-dark">Box #2</span>
+            </button>
+            <button onclick="pickMysteryBox(3)" class="p-5 rounded-2xl bg-white border border-brand-border hover:border-brand-amber hover:shadow-md transition-all group flex flex-col items-center gap-2">
+              <span class="text-4xl group-hover:scale-110 transition-transform">🎁</span>
+              <span class="text-xs font-bold text-brand-dark">Box #3</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GAME 3: SLOT REELS -->
+        <div id="gameWrapper-slot_machine" class="game-wrapper hidden">
+          <div class="max-w-md mx-auto bg-brand-dark p-6 rounded-3xl border border-neutral-800 shadow-xl space-y-4">
+            <div class="grid grid-cols-3 gap-3 bg-neutral-900 p-4 rounded-2xl border border-neutral-800">
+              <div class="slot-reel bg-neutral-800 rounded-xl text-4xl" id="reel-1">✨</div>
+              <div class="slot-reel bg-neutral-800 rounded-xl text-4xl" id="reel-2">✨</div>
+              <div class="slot-reel bg-neutral-800 rounded-xl text-4xl" id="reel-3">✨</div>
+            </div>
+            <button id="btnSpinSlot" onclick="spinSlots()" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-amber to-brand-warm text-white font-bold text-sm shadow-md transition-all">
+              🎰 Pull Lever & Spin Reels
+            </button>
+          </div>
+        </div>
+
+        <!-- GAME 4: MEMORY MATCH FLIP -->
+        <div id="gameWrapper-match_flip" class="game-wrapper hidden">
+          <div class="grid grid-cols-3 gap-3 max-w-sm mx-auto" id="memoryCardsGrid">
+            <!-- Injected by games.js -->
+          </div>
+        </div>
+
+        <!-- REWARD VOUCHER RESULT CARD -->
+        <div id="gameRewardResultCard" class="hidden p-6 bg-white rounded-2xl border-2 border-brand-amber shadow-lg space-y-3 max-w-md mx-auto animate-fade-in">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+            <span>🎉 Voucher Unlocked!</span>
+          </div>
+          <h3 id="resultRewardName" class="font-heading text-lg font-bold text-brand-dark">$75 Off Professional In-Office Whitening</h3>
+          <p id="resultRewardDesc" class="text-xs text-brand-muted">Brighten your smile with advanced laser whitening applied by certified dental hygienists.</p>
+          
+          <div class="p-3 bg-brand-sand rounded-xl border border-brand-border flex items-center justify-between">
+            <div>
+              <span class="text-[10px] uppercase font-bold text-brand-muted">Single-Use Code</span>
+              <div id="resultVoucherCode" class="font-mono text-sm font-extrabold text-brand-dark">DENTAL75</div>
+            </div>
+            <button onclick="copyVoucherCode()" class="px-3 py-1.5 rounded-lg bg-brand-amber text-white text-xs font-bold hover:bg-brand-clay transition-all">
+              Copy Code
+            </button>
+          </div>
+
+          <div class="text-[11px] text-brand-muted">
+            Mention code when booking online or present voucher at front desk.
+          </div>
+
+          <button onclick="resetActiveGame()" class="text-xs font-bold text-brand-clay hover:underline pt-2">
+            ↺ Play Again / Reset Game
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <div id="sharedFooterContainer"></div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/games.js"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoLink — Orders, Leads & In-Store Check-ins</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            heading: ['"Outfit"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              amber: '#D97706',
+              warm: '#F59E0B',
+              clay: '#B45309',
+              sand: '#FAF5EF',
+              surface: '#FFFFFF',
+              card: '#FDFBF7',
+              border: '#E8DFD5',
+              dark: '#1C1917',
+              muted: '#78716C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-full flex flex-col bg-brand-sand">
+
+  <!-- Shared Header & Navigation -->
+  <div id="sharedHeaderContainer"></div>
+  <div id="sharedNavContainer"></div>
+
+  <!-- Main Viewport Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <section class="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-sm space-y-6">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border/60 pb-5">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center text-lg font-bold">📋</span>
+            <div>
+              <h1 class="font-heading text-xl sm:text-2xl font-bold text-brand-dark">Orders, Leads & In-Store Check-in Hub</h1>
+              <p class="text-xs text-brand-muted mt-0.5">Captures customer identities via QR scans, reception desk check-ins, and POS transaction imports.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+            ✓ Deduplication & PII Protection Active
+          </span>
+        </div>
+      </div>
+
+      <!-- Ingest Forms Row (Manual + Batch CSV) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left: Quick Reception Check-in -->
+        <div class="lg:col-span-5 bg-brand-sand/60 p-5 rounded-2xl border border-brand-border space-y-4">
+          <h2 class="font-heading text-sm font-bold text-brand-dark flex items-center gap-1.5">
+            <span>⚡ Quick In-Store Guest Check-in</span>
+          </h2>
+
+          <form onsubmit="handleManualLeadSubmit(event)" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold text-brand-dark uppercase tracking-wider mb-1">Customer Full Name</label>
+              <input id="manualName" type="text" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-border text-xs text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30" placeholder="e.g. Jordan Miller" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-brand-dark uppercase tracking-wider mb-1">Phone (SMS)</label>
+                <input id="manualPhone" type="tel" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-border text-xs text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30" placeholder="555-0199" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-brand-dark uppercase tracking-wider mb-1">Email (Video)</label>
+                <input id="manualEmail" type="email" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-border text-xs text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30" placeholder="jordan@example.com" />
+              </div>
+            </div>
+
+            <!-- Hidden Honeypot Field for Bot Spam Defense -->
+            <input id="manualHoneypot" type="text" class="hidden" tabindex="-1" autocomplete="off" />
+
+            <div>
+              <label class="block text-[11px] font-bold text-brand-dark uppercase tracking-wider mb-1">Check-in Source</label>
+              <select id="manualSource" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-border text-xs font-semibold text-brand-dark">
+                <option value="front-desk">Front Desk Concierge</option>
+                <option value="qr-standee">In-Store QR Standee</option>
+                <option value="game-voucher">Engagement Game Prize</option>
+                <option value="vip-invite">VIP Ambassador Pass</option>
+              </select>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-dark hover:bg-neutral-800 text-white font-bold text-xs shadow-sm transition-all">
+              + Save Customer & Issue Voucher
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Batch CSV Transaction Ingest -->
+        <div class="lg:col-span-7 bg-brand-sand/60 p-5 rounded-2xl border border-brand-border space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-heading text-sm font-bold text-brand-dark flex items-center gap-1.5">
+              <span>📊 POS Transaction Batch Ingester</span>
+            </h2>
+            <button onclick="loadSampleCsv()" class="text-xs font-bold text-brand-clay hover:underline">
+              ↺ Load Sample CSV Rows
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <textarea id="csvInputArea" rows="4" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-brand-border text-xs font-mono text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30" placeholder="Paste CSV rows (tx_id, customer_email, amount, service_name, timestamp)..."></textarea>
+            
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-brand-muted">Supports Square, Toast, Clover, and Stripe export CSVs.</span>
+              <button onclick="handleBatchCsvUpload()" class="px-4 py-2 rounded-xl bg-brand-amber hover:bg-brand-clay text-white font-bold text-xs shadow-xs transition-all">
+                ⚡ Ingest & Normalize Batch
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Real-Time Customer Check-ins Table -->
+      <div class="space-y-3 pt-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-heading text-base font-bold text-brand-dark">Active In-Store Customer Database</h3>
+            <p class="text-xs text-brand-muted">Real-time normalized check-in feed with voucher redemption state and VIP loyalty tiers.</p>
+          </div>
+
+          <!-- Search Filter -->
+          <div class="w-full sm:w-64">
+            <input id="leadSearchInput" type="text" oninput="filterLeadsTable()" class="w-full px-3 py-1.5 rounded-xl bg-white border border-brand-border text-xs text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-amber/30" placeholder="🔍 Search by name, email, voucher..." />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-brand-border bg-white">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-brand-sand/80 border-b border-brand-border text-brand-muted text-[11px] uppercase font-bold tracking-wider">
+                <th class="p-3.5">Customer Name</th>
+                <th class="p-3.5">Phone (SMS)</th>
+                <th class="p-3.5">Email</th>
+                <th class="p-3.5">Active Voucher</th>
+                <th class="p-3.5">Loyalty Tier</th>
+                <th class="p-3.5">Check-In Time</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody">
+              <!-- Injected by orders.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <div id="sharedFooterContainer"></div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/orders.js"></script>
+</body>
+</html>
