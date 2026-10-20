@@ -27,9 +27,10 @@ const dispatcher = new InternalDispatcher({
   },
 });
 
-const APP_SIGNING_SECRET = process.env.APP_SECRET || 'echolink_default_secret_32_chars';
+const APP_SIGNING_SECRET = process.env.APP_SECRET || process.env.OWNER_PASSWORD || '';
 
 const app = createApp({
+  ownerPassword: process.env.OWNER_PASSWORD || '',
   verifyGoogleToken: (token) =>
     verifyGoogleIdToken(token, { allowedAudiences: GOOGLE_CLIENT_IDS }),
   n8n: dispatcher,
@@ -37,7 +38,7 @@ const app = createApp({
   orgSecret: APP_SIGNING_SECRET,
   googleClientIds: GOOGLE_CLIENT_IDS,
   allowedOrigins: new Set(MARKETING_ORIGINS),
-  dataDir: process.env.DATA_DIR || undefined,
+  dataDir: process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || undefined,
 });
 
 app.listen(PORT, '0.0.0.0', () => {

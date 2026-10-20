@@ -319,23 +319,13 @@ function onCategorySelectChange(newCatId) {
 async function checkFirebaseLiveStatus() {
   const pill = document.getElementById('firebaseStatusPill');
   if (!pill) return;
-
   try {
-    const res = await fetch('/api/firebase/status');
-    const data = await res.json();
-    if (data.connected) {
-      pill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold cursor-pointer';
-      pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Firebase: Connected`;
-      pill.title = `Firestore online in project ${data.projectId} (${data.firestoreDatabaseId})`;
-    } else {
-      pill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold cursor-pointer';
-      pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Firebase: Ready`;
-      pill.title = data.message || 'Firestore operational';
-    }
-  } catch (err) {
-    pill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold cursor-pointer';
-    pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Firebase: Ready`;
-  }
+    const response = await fetch('/api/firebase/status');
+    if (!response.ok) throw new Error('Status unavailable');
+    const data = await response.json();
+    pill.textContent = data.storageConnected ? 'Workspace storage: available' : 'Workspace storage: unavailable';
+    pill.title = data.message || 'Local Railway storage';
+  } catch { pill.textContent = 'Workspace storage: unverified'; }
 }
 
 // ── Toast Notification Helper ────────────────────────────────────────────────

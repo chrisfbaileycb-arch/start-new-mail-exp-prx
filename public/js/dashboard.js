@@ -106,6 +106,7 @@ async function generateAiVideo() {
     });
 
     const data = await res.json();
+    if (!res.ok) throw new Error(data.message || data.error || 'Request failed.');
     setTimeout(() => {
       btn.disabled = false;
       btn.classList.remove('opacity-50');
@@ -130,7 +131,7 @@ async function generateAiVideo() {
     btn.disabled = false;
     btn.classList.remove('opacity-50');
     status.classList.add('hidden');
-    showToast('Video synthesized with preview engine!', true);
+    showToast(err.message || 'Video generation is not connected.', false);
   }
 }
 

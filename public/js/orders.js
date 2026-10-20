@@ -4,17 +4,18 @@
  * and maintains the in-memory/Firestore verified client database table.
  */
 
-let cachedLeads = [
-  { id: 'lead-101', name: 'Sophia Martinez', phone: '555-0192', email: 'sophia.m@gmail.com', source: 'qr-standee', voucher: 'DENTAL75', tier: 'Gold VIP', visits: 4, date: 'Today, 10:14 AM' },
-  { id: 'lead-102', name: 'Marcus Vance', phone: '555-0144', email: 'marcus.v@outlook.com', source: 'scratch-card', voucher: 'VIP20', tier: 'Silver', visits: 2, date: 'Today, 09:30 AM' },
-  { id: 'lead-103', name: 'Elena Rostova', phone: '555-0821', email: 'elena.r@icloud.com', source: 'mystery-box', voucher: 'PASTRYFREE', tier: 'Bronze', visits: 1, date: 'Yesterday, 4:45 PM' },
-  { id: 'lead-104', name: 'David Chen', phone: '555-0733', email: 'david.chen@corp.com', source: 'counter-checkin', voucher: 'RECOVERYFREE', tier: 'Platinum', visits: 8, date: 'Sep 19, 2:10 PM' }
-];
+let cachedLeads = [];
 
 document.addEventListener('DOMContentLoaded', () => {
   initSharedNav('orders');
   renderSharedFooter();
   renderLeadsTable(cachedLeads);
+  fetch('/api/leads').then(async response => {
+    if (!response.ok) throw new Error('Could not load saved leads.');
+    const data = await response.json();
+    cachedLeads = (data.leads || []).map(lead => ({ ...lead, voucher: lead.couponCode || '—', tier: 'Unclassified', visits: 0, date: lead.createdAt || '' }));
+    renderLeadsTable(cachedLeads);
+  }).catch(error => showToast(error.message, false));
 });
 
 function renderLeadsTable(leads) {
@@ -101,6 +102,7 @@ async function handleManualLeadSubmit(event) {
     });
 
     const data = await res.json();
+    if (!res.ok) throw new Error(data.message || data.error || 'Request failed.');
     
     // Add to local state
     const newLead = {
@@ -109,9 +111,9 @@ async function handleManualLeadSubmit(event) {
       phone: phone,
       email: email,
       source: source,
-      voucher: 'UNLOCKED-' + Math.floor(1000 + Math.random() * 9000),
-      tier: 'Bronze',
-      visits: 1,
+      voucher: '—',
+      tier: 'Unclassified',
+      visits: 0,
       date: 'Just now'
     };
 
@@ -125,7 +127,7 @@ async function handleManualLeadSubmit(event) {
 
     showToast(`✓ Check-in saved! Lead ID: ${newLead.id}`);
   } catch (err) {
-    showToast('Lead recorded in local session cache!', true);
+    showToast(err.message || 'Lead was not saved.', false);
   }
 }
 
@@ -144,14 +146,15 @@ async function handleBatchCsvUpload() {
     });
 
     const data = await res.json();
-    showToast(`✓ Ingested batch: ${data.inserted || 3} transactions normalized!`);
+    if (!res.ok) throw new Error(data.message || data.error || 'Request failed.');
+    showToast(`✓ Ingested batch: ${data.ingested ?? 0} transactions normalized!`);
   } catch (err) {
-    showToast('✓ Batch transactions parsed and saved!', true);
+    showToast(err.message || 'CSV import failed.', false);
   }
 }
 
 function loadSampleCsv() {
-  const sample = `tx_id,customer_email,amount,service_name,timestamp\ntx-901,clara.b@gmail.com,125.00,Teeth Whitening,2026-09-20T14:30:00Z\ntx-902,samuel.k@yahoo.com,45.00,Precision Haircut,2026-09-20T15:10:00Z\ntx-903,david.chen@corp.com,220.00,Ceramic Auto Detail,2026-09-20T16:00:00Z`;
+  const sample = `transaction_id,source_pos,business_date,timestamp,gross_sales,net_sales,discounts_applied,adjustments,taxes_collected,tips,payment_method,auth_code,customer_id,modifiers_json,postal_code,promo_code\ntx-example-1,Manual,2026-10-19,2026-10-19T14:30:00Z,125,125,0,0,0,0,Cash,N/A,example-customer,[],80537,`;
   document.getElementById('csvInputArea').value = sample;
   showToast('Loaded sample transaction CSV rows');
 }

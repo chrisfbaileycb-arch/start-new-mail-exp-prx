@@ -153,6 +153,7 @@ async function sendCopilotMsg() {
     });
 
     const data = await res.json();
+    if (!res.ok) throw new Error(data.message || data.error || 'Copilot request failed.');
     thinking.classList.add('hidden');
     sendBtn.disabled = false;
 
@@ -183,15 +184,7 @@ async function sendCopilotMsg() {
 
     const fallbackBubble = document.createElement('div');
     fallbackBubble.className = 'p-4 bg-white rounded-2xl border border-brand-border shadow-xs max-w-xl space-y-2';
-    fallbackBubble.innerHTML = `
-      <div class="flex items-center justify-between text-[11px] text-brand-clay">
-        <span class="font-bold flex items-center gap-1"><span>${role.avatar}</span> ${role.title}</span>
-        <span class="text-[10px] text-brand-muted">Strategic Advisor</span>
-      </div>
-      <p class="text-brand-dark text-xs leading-relaxed">
-        Recommended Strategy for ${INDUSTRY_PROFILES[getStoredCategory()].name}: Combine your single-use voucher code with an embedded 8-second care video clip. Distribute this via outbound email during the slow mid-week window to achieve up to 3.8x faster rebooking conversion.
-      </p>
-    `;
+    fallbackBubble.textContent = err.message || 'Copilot request failed. Connect your Gemini key in Settings and retry.';
     feed.appendChild(fallbackBubble);
     feed.scrollTop = feed.scrollHeight;
   }

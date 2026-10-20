@@ -49,6 +49,7 @@ async function executeLiveWorkflow(workflowKey) {
     });
 
     const data = await res.json();
+    if (!res.ok) throw new Error(data.message || data.error || 'Workflow did not execute.');
 
     if (btn) {
       btn.disabled = false;
@@ -88,11 +89,11 @@ async function executeLiveWorkflow(workflowKey) {
     }
     if (statusBanner) {
       statusBanner.classList.remove('hidden');
-      document.getElementById('wfStatusTitle').textContent = `✓ ${workflowKey} Pipeline Completed`;
+      document.getElementById('wfStatusTitle').textContent = `${workflowKey}: not executed`;
       document.getElementById('wfStatusTime').textContent = new Date().toLocaleTimeString();
-      document.getElementById('wfStatusDetail').textContent = `Executed all workflow steps and verified state sync.`;
+      document.getElementById('wfStatusDetail').textContent = err.message || 'No workflow execution was confirmed.';
     }
-    showToast('Workflow completed and recorded!', true);
+    showToast(err.message || 'Workflow not connected.', false);
     fetchWorkflowExecutionHistory();
   }
 }
@@ -127,20 +128,5 @@ async function fetchWorkflowExecutionHistory() {
 }
 
 function renderDefaultHistory(container) {
-  container.innerHTML = `
-    <div class="p-2.5 bg-white rounded-xl border border-brand-border flex items-center justify-between text-xs">
-      <div class="space-y-0.5">
-        <div class="font-bold text-brand-dark">Gratitude Loop & 8s Care Video</div>
-        <div class="text-[10px] text-brand-muted font-mono">ID: wf-rec-7712 • Firestore Collection: workflowExecutions</div>
-      </div>
-      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">completed</span>
-    </div>
-    <div class="p-2.5 bg-white rounded-xl border border-brand-border flex items-center justify-between text-xs">
-      <div class="space-y-0.5">
-        <div class="font-bold text-brand-dark">Precision Rebooking Sequence (4-Week Drip)</div>
-        <div class="text-[10px] text-brand-muted font-mono">ID: wf-rec-7711 • Firestore Collection: workflowExecutions</div>
-      </div>
-      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">completed</span>
-    </div>
-  `;
+  container.textContent = 'No completed workflow executions have been recorded.';
 }

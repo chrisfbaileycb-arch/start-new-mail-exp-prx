@@ -75,49 +75,16 @@ describe('Gemini AI Multi-Turn Chatbot & Tailored Roles Engine', () => {
   });
 
   describe('executeMultiTurnChat()', () => {
-    it('executes multi-turn conversation maintaining history and returns persona-specific strategy', async () => {
-      const response = await executeMultiTurnChat({
-        message: 'Can you draft a weekend flash campaign?',
-        history: [
-          { role: 'user', text: 'Hello!' },
-          { role: 'model', text: 'Hi! What would you like to build today?' },
-        ],
-        roleId: 'growth_strategist',
-        businessCategory: 'dental_health',
-      });
-
-      expect(response).toBeDefined();
-      expect(response.roleId).toBe('growth_strategist');
-      expect(response.roleName).toBe('Growth Marketing Strategist');
-      expect(response.modelUsed).toBe('gemini-3.5-flash');
-      expect(response.reply).toContain('Growth Marketing');
-      expect(response.actionSuggestions).toBeInstanceOf(Array);
-      expect(response.actionSuggestions.length).toBeGreaterThan(0);
-      expect(response.suggestedVideo).toBeDefined();
+    it('requires a browser-session key instead of generating a canned reply', async () => {
+      await expect(executeMultiTurnChat({ message: 'Draft a campaign', roleId: 'growth_strategist' }))
+        .rejects.toThrow('Connect your Gemini key');
     });
 
-    it('handles rapid copywriter role with gemini-3.1-flash-lite', async () => {
-      const response = await executeMultiTurnChat({
-        message: 'Give me 5 punchy subject lines',
-        roleId: 'rapid_copywriter',
-        businessCategory: 'retail',
-      });
-
-      expect(response.roleId).toBe('rapid_copywriter');
-      expect(response.modelUsed).toBe('gemini-3.1-flash-lite');
-      expect(response.reply).toContain('High-Impact Copy & Hook Suite');
-    });
-
-    it('handles systems architect role with gemini-3.1-pro-preview', async () => {
-      const response = await executeMultiTurnChat({
-        message: 'Explain how the slow-trickle drip operates',
-        roleId: 'systems_architect',
-        businessCategory: 'cafe',
-      });
-
-      expect(response.roleId).toBe('systems_architect');
-      expect(response.modelUsed).toBe('gemini-3.1-pro-preview');
-      expect(response.reply).toContain('Lifecycle Automation & Deliverability Architecture');
+    it('does not use a backend environment key', async () => {
+      process.env.GEMINI_API_KEY = 'environment-key-must-not-be-used';
+      await expect(executeMultiTurnChat({ message: 'Draft subject lines', roleId: 'rapid_copywriter' }))
+        .rejects.toThrow('Connect your Gemini key');
+      delete process.env.GEMINI_API_KEY;
     });
 
     it('uses injected Gemini SDK client when available', async () => {
@@ -156,6 +123,7 @@ describe('Gemini AI Multi-Turn Chatbot & Tailored Roles Engine', () => {
     });
 
     it('POST /api/chat executes multi-turn conversational turn', async () => {
+      setGeminiClient({ models: { generateContent: vi.fn().mockResolvedValue({ text: 'Provider reply' }) } } as any);
       const res = await request(app)
         .post('/api/chat')
         .send({
@@ -172,7 +140,7 @@ describe('Gemini AI Multi-Turn Chatbot & Tailored Roles Engine', () => {
       expect(res.status).toBe(200);
       expect(res.body.reply).toBeDefined();
       expect(res.body.roleId).toBe('growth_strategist');
-      expect(res.body.modelUsed).toBe('gemini-3.5-flash');
+      expect(res.body.modelUsed).toBe('gemini-2.5-flash');
     });
 
     it('POST /api/chat returns 400 when message is empty', async () => {
@@ -185,6 +153,7 @@ describe('Gemini AI Multi-Turn Chatbot & Tailored Roles Engine', () => {
     });
 
     it('POST /api/copilot backward-compatible endpoint works smoothly', async () => {
+      setGeminiClient({ models: { generateContent: vi.fn().mockResolvedValue({ text: 'Provider reply' }) } } as any);
       const res = await request(app)
         .post('/api/copilot')
         .send({

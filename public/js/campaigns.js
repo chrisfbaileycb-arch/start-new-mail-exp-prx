@@ -94,28 +94,29 @@ async function dispatchOutboundEmail() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        recipient,
+        recipientEmail: recipient,
         subject,
-        body,
+        htmlBody: body,
         provider,
-        includeVideoEmbed: true,
+        videoEmbedAttached: true,
         businessCategory: getStoredCategory(),
       }),
     });
 
     const data = await res.json();
+    if (!res.ok) throw new Error(data.message || data.error || 'Email request failed.');
     if (feedback) {
       feedback.classList.remove('hidden');
-      feedback.textContent = `✓ Campaign queued: Sent via ${provider} with anti-spam trickle pacing. (ID: ${data.dispatchId || 'disp-' + Date.now()})`;
+      feedback.textContent = `Status: ${data.status}. ${data.status === "simulated" ? "Preview only; no email was sent." : "Provider accepted the email; delivery is not verified."} (ID: ${data.id})`;
     }
-    showToast('🚀 Campaign queued with anti-spam pacing!');
+    showToast(data.status === 'simulated' ? 'Preview only. No email was sent.' : 'Email accepted by provider. Delivery is not verified.');
     fetchRecentDispatches();
   } catch (err) {
     if (feedback) {
       feedback.classList.remove('hidden');
-      feedback.textContent = '✓ Campaign queued in simulated safe sandbox mode!';
+      feedback.textContent = err.message || 'Email request failed. No delivery was confirmed.';
     }
-    showToast('Campaign dispatched in sandbox mode!', true);
+    showToast(err.message || 'Email request failed.', false);
   }
 }
 
@@ -125,13 +126,15 @@ async function fetchRecentDispatches() {
 
   try {
     const res = await fetch('/api/dispatch/logs');
-    const logs = await res.json();
+    if (!res.ok) throw new Error('Dispatch history unavailable.');
+    const payload = await res.json();
+    const logs = payload.logs || [];
     if (Array.isArray(logs) && logs.length > 0) {
       container.innerHTML = logs.slice(0, 5).map(log => `
         <div class="p-2.5 bg-brand-sand/40 rounded-xl border border-brand-border flex items-center justify-between text-xs">
           <div>
-            <div class="font-bold text-brand-dark">${log.subject || 'Retention Broadcast'}</div>
-            <div class="text-[10px] text-brand-muted">To: ${log.recipient || 'client@example.com'} • Provider: ${log.provider || 'sandbox'}</div>
+            <div class="font-bold text-brand-dark">${escapeHtml(log.subject || 'Retention Broadcast')}</div>
+            <div class="text-[10px] text-brand-muted">To: ${escapeHtml(log.recipient || log.recipientEmail || '—')} • Provider: ${log.provider || 'sandbox'}</div>
           </div>
           <span class="px-2 py-0.5 rounded text-[10px] font-bold ${log.status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-brand-clay'}">
             ${log.status || 'queued'}
@@ -147,22 +150,7 @@ async function fetchRecentDispatches() {
 }
 
 function renderDefaultDispatchLogs(container) {
-  container.innerHTML = `
-    <div class="p-2.5 bg-brand-sand/40 rounded-xl border border-brand-border flex items-center justify-between text-xs">
-      <div>
-        <div class="font-bold text-brand-dark">✨ Gratitude Loop & 8s Aftercare Video</div>
-        <div class="text-[10px] text-brand-muted">To: patient-772@domain.com • Paced: 18/hr • DKIM: Valid</div>
-      </div>
-      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Delivered</span>
-    </div>
-    <div class="p-2.5 bg-brand-sand/40 rounded-xl border border-brand-border flex items-center justify-between text-xs">
-      <div>
-        <div class="font-bold text-brand-dark">✂️ 4-Week Precision Rebooking Reminder</div>
-        <div class="text-[10px] text-brand-muted">To: client-981@sample.com • Paced: 16/hr • DKIM: Valid</div>
-      </div>
-      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Delivered</span>
-    </div>
-  `;
+  container.textContent = 'No dispatch history is available. Sandbox previews are never counted as delivered emails.';
 }
 
 function resetSampleEmailContent() {

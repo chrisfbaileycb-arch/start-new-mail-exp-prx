@@ -1,3 +1,4 @@
+import { browserKey, browserSetting } from './browser-keys.js';
 /**
  * dispatch.ts — Multi-Channel Outbound Email Dispatch Pipeline & Deliverability Auditor
  *
@@ -87,7 +88,7 @@ export function auditEmailDeliverability(subject: string, htmlBody: string): {
 
   const recommendations: string[] = [];
   if (score < 2.0) {
-    recommendations.push('High inbox placement probability (>98%).');
+    recommendations.push('Content heuristic only. Inbox placement and DNS authentication have not been verified.');
   } else {
     recommendations.push('Consider lowering capitalization and reviewing trigger keywords.');
   }
@@ -98,9 +99,9 @@ export function auditEmailDeliverability(subject: string, htmlBody: string): {
 
   return {
     spamScore: Math.min(10, Math.round(score * 10) / 10),
-    spfStatus: 'pass',
-    dkimStatus: 'pass',
-    dmarcStatus: 'pass',
+    spfStatus: 'neutral',
+    dkimStatus: 'neutral',
+    dmarcStatus: 'neutral',
     spamTriggerWordsFound: found,
     videoEmbedValidated: hasVideoEmbed,
     recommendations,
@@ -117,56 +118,31 @@ export async function dispatchEmail(req: SendEmailRequest): Promise<DispatchMess
   let effectiveProvider = req.provider;
   let status: DispatchMessage['status'] = 'simulated';
 
-  // Check live environment keys
-  const resendKey = req.apiKey || process.env.RESEND_API_KEY;
-  const sendgridKey = req.apiKey || process.env.SENDGRID_API_KEY;
-
-  if (effectiveProvider === 'resend' && resendKey && resendKey.startsWith('re_')) {
-    try {
-      // Live Resend API call (fire-and-forget or awaited)
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: 'Expo Promotions <promotions@expoproxy.app>',
-          to: req.recipientEmail,
-          subject: req.subject,
-          html: req.htmlBody,
-        }),
-      });
-      if (res.ok) {
-        status = 'delivered';
-      }
-    } catch {
-      status = 'simulated';
-    }
-  } else if (effectiveProvider === 'sendgrid' && sendgridKey && sendgridKey.startsWith('SG.')) {
-    try {
-      const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${sendgridKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          personalizations: [{ to: [{ email: req.recipientEmail }] }],
-          from: { email: 'promotions@expoproxy.app', name: 'Expo Promotions' },
-          subject: req.subject,
-          content: [{ type: 'text/html', value: req.htmlBody }],
-        }),
-      });
-      if (res.ok) {
-        status = 'delivered';
-      }
-    } catch {
-      status = 'simulated';
-    }
-  } else {
-    // Sandbox delivery
-    status = 'delivered';
+  const key = req.apiKey || (req.provider === 'resend' || req.provider === 'sendgrid' ? browserKey(req.provider) : '');
+  const fromEmail = browserSetting('from-email');
+  const fromName = browserSetting('from-name') || 'Agency Workspace';
+  if (req.provider !== 'sandbox') {
+    if (!['resend', 'sendgrid'].includes(req.provider)) throw new Error('This mail provider is not implemented. No email was sent.');
+    if (!key) throw new Error('Connect your selected mail provider key in Settings for this browser session. No email was sent.');
+    if (!fromEmail || !z.string().email().safeParse(fromEmail).success) throw new Error('Set your provider-verified sender email in Settings. No email was sent.');
+    if (req.recipientEmail === 'guest@example.com') throw new Error('Enter a real recipient email before sending.');
+    const isResend = req.provider === 'resend';
+    const response = await fetch(isResend ? 'https://api.resend.com/emails' : 'https://api.sendgrid.com/v3/mail/send', {
+      method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(30000),
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(isResend ? {
+        from: `${fromName} <${fromEmail}>`, to: req.recipientEmail, subject: req.subject, html: req.htmlBody,
+      } : {
+        personalizations: [{ to: [{ email: req.recipientEmail }] }],
+        from: { email: fromEmail, name: fromName }, subject: req.subject,
+        content: [{ type: 'text/html', value: req.htmlBody }],
+      }),
+    });
+    if (!response.ok) throw new Error(`Mail provider rejected the request (${response.status}). No delivery was confirmed.`);
+    // Provider acceptance is not proof of delivery. Delivery webhooks are not configured.
+    status = 'queued';
   }
 
   const message: DispatchMessage = {
@@ -174,14 +150,14 @@ export async function dispatchEmail(req: SendEmailRequest): Promise<DispatchMess
     provider: effectiveProvider,
     recipientEmail: req.recipientEmail,
     recipientName: req.recipientName,
-    fromEmail: 'promotions@expoproxy.app',
-    fromName: 'Local Customer VIP Portal',
+    fromEmail: fromEmail || 'preview@example.invalid',
+    fromName,
     subject: req.subject,
     preheader: req.preheader,
     htmlBody: req.htmlBody,
     videoEmbedAttached: req.videoEmbedAttached,
     status,
-    deliveredAt: new Date().toISOString(),
+    deliveredAt: '',
     messageId,
     spamScore: audit.spamScore,
     deliverabilityAudit: audit,

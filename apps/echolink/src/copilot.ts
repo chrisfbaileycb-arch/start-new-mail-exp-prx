@@ -1,3 +1,4 @@
+import { browserKey, browserSetting } from './browser-keys.js';
 /**
  * copilot.ts — Multi-Turn Gemini AI Local Business Co-Pilot Engine with Tailored Roles
  *
@@ -173,7 +174,7 @@ export interface MultiTurnChatResponse {
   reply: string;
   roleId: AgentRoleId;
   roleName: string;
-  modelUsed: GeminiModelId;
+  modelUsed: string;
   timestamp: string;
   latencyMs: number;
   actionSuggestions: string[];
@@ -198,19 +199,9 @@ export function setGeminiClient(client: GoogleGenAI | null) {
 }
 
 function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey && !geminiClient) return null;
-  if (geminiClient) return geminiClient;
-
-  geminiClient = new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
-  return geminiClient;
+  if (process.env.NODE_ENV === 'test' && geminiClient) return geminiClient;
+  const apiKey = browserKey('gemini');
+  return apiKey ? new GoogleGenAI({ apiKey }) : null;
 }
 
 /**
@@ -268,7 +259,7 @@ export async function executeMultiTurnChat(
   const startTime = Date.now();
   const roleId: AgentRoleId = req.roleId && AGENT_ROLES[req.roleId] ? req.roleId : 'growth_strategist';
   const roleConfig = AGENT_ROLES[roleId];
-  const modelToUse = resolveModel(req.model, roleId, req.message);
+  const modelToUse = browserSetting('model') || 'gemini-2.5-flash';
   const category = (req.businessCategory || req.salonType || 'retail') as string;
   const message = req.message.trim();
 
@@ -333,26 +324,11 @@ export async function executeMultiTurnChat(
         },
       };
     } catch (err: any) {
-      console.warn(`[Copilot] Live Gemini call (${modelToUse}) encountered error, using persona engine:`, err?.message);
+      throw new Error('Gemini request failed. Check your session key, model access, and provider quota. No fallback was generated.');
     }
   }
 
-  // ── High-Fidelity Persona Heuristic Engine (Zero-Config Fallback) ─────────
-  const latencyMs = Math.max(12, Date.now() - startTime);
-  const fallback = generatePersonaResponse(roleId, message, category, videoRec.matchedVideo);
-
-  return {
-    reply: fallback.reply,
-    roleId,
-    roleName: roleConfig.name,
-    modelUsed: modelToUse,
-    timestamp: new Date().toISOString(),
-    latencyMs,
-    actionSuggestions: fallback.actionSuggestions,
-    suggestedVideo: videoRec.matchedVideo,
-    suggestedWorkflow: fallback.suggestedWorkflow,
-    generatedCampaignSnippet: fallback.generatedCampaignSnippet,
-  };
+  throw new Error('Connect your Gemini key in Settings for this browser session. No AI request was made.');
 }
 
 /**

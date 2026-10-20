@@ -3,7 +3,7 @@ import request from 'supertest';
 import { createApp } from '../src/server.js';
 import { loadFirebaseConfig, testFirestoreConnection } from '../src/firebase.js';
 
-describe('Firebase Backend & Executable Workflows Integration', () => {
+describe('Private Railway storage and workflow connection state', () => {
   const app = createApp({
     verifyGoogleToken: async () => ({ sub: 'test', email: 'test@example.com', emailVerified: true }),
     n8n: {
@@ -17,21 +17,23 @@ describe('Firebase Backend & Executable Workflows Integration', () => {
 
   it('loads Firebase applet configuration correctly', () => {
     const config = loadFirebaseConfig();
-    expect(config.projectId).toBe('gen-lang-client-0581891121');
-    expect(config.apiKey).toBeDefined();
-    expect(config.authDomain).toContain('firebaseapp.com');
+    expect(config.projectId).toBe('railway-local-workspace');
+    expect(config.apiKey).toBe('');
+    expect(config.authDomain).toBe('');
   });
 
   it('GET /api/firebase/status returns database connection and schema status', async () => {
     const res = await request(app).get('/api/firebase/status');
     expect(res.status).toBe(200);
-    expect(res.body.projectId).toBe('gen-lang-client-0581891121');
+    expect(res.body.projectId).toBe('railway-local-workspace');
+    expect(res.body.connected).toBe(false);
+    expect(res.body.storageConnected).toBe(true);
     expect(res.body.collections).toContain('leads');
     expect(res.body.collections).toContain('workflowExecutions');
     expect(res.body.collections).toContain('outboundDispatches');
   });
 
-  it('POST /api/workflows/execute executes all pipeline steps and persists record to Firebase', async () => {
+  it('POST /api/workflows/execute does not fabricate pipeline execution and reports not connected without writing a completed record', async () => {
     const res = await request(app)
       .post('/api/workflows/execute')
       .send({
@@ -40,18 +42,13 @@ describe('Firebase Backend & Executable Workflows Integration', () => {
         payload: { guestName: 'Emily Clark', service: 'Clean & Polish' },
       });
 
-    expect(res.status).toBe(200);
-    expect(res.body.success).toBe(true);
-    expect(res.body.executionId).toBeDefined();
-    expect(res.body.workflowKey).toBe('gratitude-loop');
-    expect(res.body.status).toBe('completed');
-    expect(res.body.totalSteps).toBe(4);
-    expect(res.body.steps).toBeInstanceOf(Array);
-    expect(res.body.steps.length).toBe(4);
-    expect(res.body.firebaseSynced).toBe(true);
+    expect(res.status).toBe(501);
+    expect(res.body.success).toBe(false);
+    expect(res.body.status).toBe('not_executed');
+    expect(res.body.steps.every((step: any) => step.status === 'not_executed')).toBe(true);
   });
 
-  it('POST /api/workflows/execute handles crm-sync workflow with all nodes executing', async () => {
+  it('POST /api/workflows/execute handles crm-sync workflow without claiming nodes executed', async () => {
     const res = await request(app)
       .post('/api/workflows/execute')
       .send({
@@ -59,9 +56,9 @@ describe('Firebase Backend & Executable Workflows Integration', () => {
         businessCategory: 'salon_barber',
       });
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(501);
     expect(res.body.workflowKey).toBe('crm-sync');
-    expect(res.body.status).toBe('completed');
+    expect(res.body.status).toBe('not_executed');
     expect(res.body.steps.length).toBe(4);
   });
 
@@ -72,7 +69,7 @@ describe('Firebase Backend & Executable Workflows Integration', () => {
     expect(Array.isArray(res.body.executions)).toBe(true);
   });
 
-  it('POST /api/dispatch/send persists message to outboundDispatches in Firestore', async () => {
+  it('POST /api/dispatch/send persists message to outboundDispatches in workspace storage', async () => {
     const res = await request(app)
       .post('/api/dispatch/send')
       .send({

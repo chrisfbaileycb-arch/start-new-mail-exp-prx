@@ -1,3 +1,5 @@
+import { attachBrowserKeys, browserKey } from './browser-keys.js';
+import { makeOwnerGate } from './owner-gate.js';
 /**
  * server.ts — EchoLink Express application factory.
  *
@@ -75,6 +77,7 @@ import {
 import { getWorkflowExecutionPlan, WORKFLOW_PLANS } from './workflow-agent.js';
 import {
   testFirestoreConnection,
+  getWorkspaceStorageStatus,
   saveLeadToFirestore,
   getLeadsFromFirestore,
   saveWorkflowExecutionToFirestore,
@@ -107,6 +110,7 @@ const LeadBody = z.object({
 // ── Dependency interface ───────────────────────────────────────────────────
 
 export interface AppDeps {
+  ownerPassword?: string;
   /** Verify a Google ID token; returns VerifiedGoogleUser or throws. */
   verifyGoogleToken?: (token: string) => Promise<VerifiedGoogleUser>;
   /** Workflow dispatcher client for triggering automated pipelines. */
@@ -190,6 +194,9 @@ function clientIp(req: Request): string {
 
 export function createApp(deps: Partial<AppDeps> = {}): express.Application {
   const app = express();
+  app.set('trust proxy', 1);
+  if (deps.ownerPassword !== undefined) app.use(makeOwnerGate(deps.ownerPassword));
+  app.use(attachBrowserKeys);
 
   // Safe configuration defaults
   const signingSecret = deps.signingSecret || process.env.APP_SECRET || 'echolink_default_secret_32_chars';
@@ -391,7 +398,7 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
       try {
         store.addLead(lead);
         // Persist to Firebase Firestore
-        void saveLeadToFirestore({
+        await saveLeadToFirestore({
           id: lead.id,
           name: lead.name,
           phone: lead.phone,
@@ -405,7 +412,8 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
           res.status(500).json({ error: 'persistence_failed', detail: err.message });
           return;
         }
-        throw err;
+        res.status(500).json({ error: 'persistence_failed' });
+        return;
       }
     }
 
@@ -664,16 +672,17 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
       }
       const result = await dispatchEmail(parsed.data);
       // Persist outbound dispatch in Firestore
-      void saveOutboundDispatchToFirestore({
+      await saveOutboundDispatchToFirestore({
         id: result.messageId,
         recipient: parsed.data.recipientEmail,
         subject: parsed.data.subject,
         bodySnippet: parsed.data.htmlBody.substring(0, 180),
         videoId: parsed.data.videoId,
         businessCategory: parsed.data.businessCategory || 'general',
-        pacingRate: '15-20 msg/hr (Drip Safe)',
+        pacingRate: 'Manual single-email test; automatic pacing is not connected',
+        provider: parsed.data.provider,
         spamScore: result.spamScore,
-        status: result.status === 'delivered' ? 'delivered' : 'simulated',
+        status: result.status === 'queued' ? 'queued' : result.status === 'delivered' ? 'delivered' : 'simulated',
         dispatchedAt: new Date().toISOString(),
       });
       res.json(result);
@@ -682,8 +691,13 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
     }
   });
 
-  app.get('/api/dispatch/logs', (_req: Request, res: Response) => {
-    res.json({ logs: getDispatchLogs() });
+  app.get('/api/dispatch/logs', async (_req: Request, res: Response) => {
+    try { res.json({ logs: await getOutboundDispatchesFromFirestore(50) }); }
+    catch { res.status(500).json({ error: 'Could not read dispatch history.' }); }
+  });
+  app.get('/api/leads', async (_req: Request, res: Response) => {
+    try { res.json({ leads: await getLeadsFromFirestore(200) }); }
+    catch { res.status(500).json({ error: 'Could not read saved leads.' }); }
   });
 
   app.post('/api/dispatch/verify', (req: Request, res: Response) => {
@@ -826,48 +840,12 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
       const executionId = `wf-exec-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
       const startTime = new Date().toISOString();
 
-      // Trigger the internal n8n/proxy pipeline
-      void n8nDispatcher.trigger(`echolink-${workflowKey}`, {
-        executionId,
-        businessCategory,
-        timestamp: startTime,
-        ...payload,
-      });
-
-      // Execute and collect step outcomes
-      const executedSteps = plan.steps.map((s, idx) => ({
-        ...s,
-        status: 'success',
-        executedAt: new Date(Date.now() + idx * 80).toISOString(),
-      }));
-
-      const execRecord = {
-        id: executionId,
+      res.status(501).json({
+        success: false,
         workflowKey,
-        workflowTitle: plan.title,
-        status: 'completed' as const,
-        currentStepIndex: plan.steps.length,
-        totalSteps: plan.steps.length,
-        businessCategory,
-        triggerPayload: payload,
-        stepResults: executedSteps,
-        executedAt: startTime,
-        completedAt: new Date().toISOString(),
-      };
-
-      // Persist durable state in Firebase Firestore
-      await saveWorkflowExecutionToFirestore(execRecord);
-
-      res.json({
-        success: true,
-        executionId,
-        workflowKey,
-        workflowTitle: plan.title,
-        status: 'completed',
-        totalSteps: plan.steps.length,
-        steps: executedSteps,
-        firebaseSynced: true,
-        timestamp: execRecord.completedAt,
+        status: 'not_executed',
+        error: 'External workflow execution is not connected. No emails were sent and no steps were executed. Use the individual lead, copilot, and email tools for testing.',
+        steps: plan.steps.map(step => ({ ...step, status: 'not_executed' })),
       });
     } catch (err: any) {
       res.status(500).json({ error: 'Workflow execution failed', message: err?.message });
@@ -888,8 +866,10 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
     const config = loadFirebaseConfig();
     const connCheck = await testFirestoreConnection();
     res.json({
-      connected: connCheck.ok,
-      message: connCheck.message,
+      connected: false,
+      storageConnected: getWorkspaceStorageStatus().ok,
+      storageMode: 'railway-volume',
+      message: getWorkspaceStorageStatus().message,
       projectId: config.projectId,
       firestoreDatabaseId: config.firestoreDatabaseId || '(default)',
       authDomain: config.authDomain,

@@ -83,6 +83,7 @@ export function makeGoogleAuth(deps: AppDeps) {
 export function makeHmacAuth(deps: AppDeps) {
   const secret = deps.signingSecret || process.env.APP_SECRET || 'echolink_default_secret_32_chars';
   return (req: Request, res: Response, next: NextFunction): void => {
+    if (res.locals.privateOwnerAuthenticated === true) { next(); return; }
     const sig = (req.headers['x-expoproxy-signature'] as string) ?? '';
     const rawBody: string = (req as Request & { rawBody?: string }).rawBody ?? '';
     if (!verifySignature(rawBody, sig, secret)) {
