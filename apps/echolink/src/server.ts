@@ -877,6 +877,123 @@ export function createApp(deps: Partial<AppDeps> = {}): express.Application {
     });
   });
 
+  // ── RETENTION METRICS SPARKLINE ENDPOINT ────────────────────────────────────
+  app.get('/api/metrics/retention', async (req: Request, res: Response) => {
+    try {
+      const allowedRanges = new Set([4, 8, 12, 24]);
+      const parsedRange = Number(req.query.weeks);
+      const requestedWeeks = allowedRanges.has(parsedRange) ? parsedRange : 8;
+
+      const txs = store.allTxs();
+      const leads = await getLeadsFromFirestore(200);
+      const dispatches = await getOutboundDispatchesFromFirestore(100);
+
+      // Count total visits per customer across all ingested transactions
+      const customerTxCounts = new Map<string, number>();
+      for (const tx of txs) {
+        if (tx.customer_id) {
+          customerTxCounts.set(tx.customer_id, (customerTxCounts.get(tx.customer_id) ?? 0) + 1);
+        }
+      }
+
+      // Bucket transactions by week start (Monday UTC)
+      const weekBuckets = new Map<
+        string,
+        { weekKey: string; revenue: number; customers: Set<string>; repeatCustomers: Set<string>; txCount: number }
+      >();
+
+      for (const tx of txs) {
+        const rawDate = tx.business_date || tx.timestamp;
+        const parsed = rawDate ? new Date(rawDate) : null;
+        if (!parsed || Number.isNaN(parsed.getTime())) continue;
+
+        const utcDay = parsed.getUTCDay();
+        const diffToMonday = (utcDay + 6) % 7;
+        const monday = new Date(Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate() - diffToMonday));
+        const weekKey = monday.toISOString().slice(0, 10);
+
+        let bucket = weekBuckets.get(weekKey);
+        if (!bucket) {
+          bucket = { weekKey, revenue: 0, customers: new Set(), repeatCustomers: new Set(), txCount: 0 };
+          weekBuckets.set(weekKey, bucket);
+        }
+
+        const amount = Number(tx.net_sales ?? tx.gross_sales ?? 0);
+        if (Number.isFinite(amount)) bucket.revenue += amount;
+        bucket.txCount += 1;
+
+        if (tx.customer_id) {
+          bucket.customers.add(tx.customer_id);
+          if ((customerTxCounts.get(tx.customer_id) ?? 0) > 1) {
+            bucket.repeatCustomers.add(tx.customer_id);
+          }
+        }
+      }
+
+      const sortedBuckets = Array.from(weekBuckets.values())
+        .sort((a, b) => a.weekKey.localeCompare(b.weekKey))
+        .slice(-requestedWeeks);
+
+      const hasLiveSeries = sortedBuckets.length >= 2;
+
+      const weeks = hasLiveSeries
+        ? sortedBuckets.map((b, idx) => {
+            const totalCustomers = b.customers.size;
+            const repeatCount = b.repeatCustomers.size;
+            const retentionRate =
+              totalCustomers > 0 ? Math.round((repeatCount / totalCustomers) * 1000) / 10 : 0;
+            const dt = new Date(`${b.weekKey}T00:00:00Z`);
+            const label = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+            return {
+              index: idx + 1,
+              weekKey: b.weekKey,
+              label,
+              revenue: Math.round(b.revenue * 100) / 100,
+              retentionRate,
+              repeatCustomers: repeatCount,
+              totalCustomers,
+              txCount: b.txCount,
+            };
+          })
+        : [];
+
+      let wowRevenuePct = 0;
+      let wowRetentionDelta = 0;
+      let currentWeekRevenue = 0;
+      let currentRetentionRate = 0;
+
+      if (weeks.length >= 2) {
+        const curr = weeks[weeks.length - 1]!;
+        const prev = weeks[weeks.length - 2]!;
+        currentWeekRevenue = curr.revenue;
+        currentRetentionRate = curr.retentionRate;
+        wowRevenuePct =
+          prev.revenue > 0
+            ? Math.round(((curr.revenue - prev.revenue) / prev.revenue) * 1000) / 10
+            : curr.revenue > 0
+              ? 100
+              : 0;
+        wowRetentionDelta = Math.round((curr.retentionRate - prev.retentionRate) * 10) / 10;
+      }
+
+      res.json({
+        source: hasLiveSeries ? 'live' : 'example',
+        weeks,
+        summary: {
+          currentWeekRevenue,
+          wowRevenuePct,
+          retentionRate: currentRetentionRate,
+          wowRetentionDelta,
+          totalLeads: leads.length,
+          totalTransactions: txs.length,
+          totalDispatches: dispatches.length,
+        },
+      });
+    } catch (err: any) {
+      res.status(500).json({ error: 'Failed to compute retention metrics', message: err?.message });
+    }
+  });
+
   return app;
 }
 

@@ -92,10 +92,18 @@
           </div>
 
           <div class="pt-2 space-y-2">
-            <button onclick="printStandeeSheet()" class="w-full py-3 rounded-xl bg-brand-dark hover:bg-neutral-800 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2">
-              <span>🖨️ Print Standee Display (PDF)</span>
+            <button id="downloadStandeePngBtn" type="button" onclick="downloadStandeePng()" class="w-full py-3 rounded-xl bg-brand-amber hover:bg-brand-clay text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+              <span>⬇️ Download High-Res Standee (PNG)</span>
             </button>
-            <button onclick="renderStandeeQr()" class="w-full py-2.5 rounded-xl bg-white border border-brand-border hover:bg-brand-sand text-brand-dark font-bold text-xs transition-all flex items-center justify-center gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="downloadQrOnlyPngBtn" type="button" onclick="downloadQrOnlyPng()" class="w-full py-2.5 px-3 rounded-xl bg-white border border-brand-border hover:bg-brand-sand text-brand-dark font-bold text-xs transition-all flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed">
+                <span>🖼️ QR Only (PNG)</span>
+              </button>
+              <button type="button" onclick="printStandeeSheet()" class="w-full py-2.5 px-3 rounded-xl bg-brand-dark hover:bg-neutral-800 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5">
+                <span>🖨️ Print PDF</span>
+              </button>
+            </div>
+            <button type="button" onclick="renderStandeeQr()" class="w-full py-2.5 rounded-xl bg-white border border-brand-border hover:bg-brand-sand text-brand-dark font-bold text-xs transition-all flex items-center justify-center gap-2">
               <span>🔄 Re-generate QR Destination</span>
             </button>
           </div>
@@ -149,6 +157,10 @@
 
           <!-- Base Plate of Standee for 3D realism -->
           <div class="w-64 h-3 bg-neutral-300 rounded-full shadow-md mt-2 border border-neutral-400/40"></div>
+
+          <p id="standeeResolutionMeta" class="mt-4 text-[11px] font-medium text-brand-muted tabular-nums">
+            PNG export: 1200 × 1800 px · 300 DPI print-ready
+          </p>
 
         </div>
 

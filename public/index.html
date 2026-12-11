@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="./css/styles.css" />
   <!-- Tailwind CDN for utility classes -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- D3 v7 for interactive Hero Revenue & Retention Sparkline -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -43,34 +45,141 @@
   <!-- Page Content: Overview & Feature Gateway -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
     
-    <!-- Hero Banner with Direct Navigation CTAs -->
-    <section class="bg-white rounded-3xl p-6 sm:p-10 border border-brand-border shadow-sm space-y-6 relative overflow-hidden">
+    <!-- Hero Banner with Direct Navigation CTAs & Live D3 Retention Sparkline -->
+    <section class="bg-white rounded-3xl p-6 sm:p-10 border border-brand-border shadow-sm relative overflow-hidden">
       <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-amber/10 rounded-full blur-3xl pointer-events-none"></div>
       
-      <div class="max-w-3xl space-y-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-brand-clay border border-amber-200 text-xs font-bold">
-          <span>⚡ Direct Deployment Ready • Static Multi-Page Architecture</span>
-        </div>
-        <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-brand-dark tracking-tight leading-tight">
-          Turn First-Time Foot Traffic Into High-Frequency Repeat Customers.
-        </h1>
-        <p class="text-sm sm:text-base text-brand-muted leading-relaxed">
-          EchoLink combines 7–10s promotional AI video clips, interactive in-store engagement games, dynamic acrylic QR standees, and hands-free lifecycle automations backed by Workspace Storage Workspace Storage.
-        </p>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+        <!-- Left Hero Copy & Actions -->
+        <div class="lg:col-span-7 space-y-4">
+          <p class="text-xs font-semibold text-brand-clay">
+            Direct Deployment Ready · Static Multi-Page Architecture
+          </p>
+          <h1 class="font-heading text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-brand-dark tracking-tight leading-tight text-balance">
+            Turn First-Time Foot Traffic Into High-Frequency Repeat Customers.
+          </h1>
+          <p class="text-sm sm:text-base text-brand-muted leading-relaxed">
+            EchoLink combines 7–10s promotional AI video clips, interactive in-store engagement games, dynamic acrylic QR standees, and hands-free lifecycle automations backed by Workspace Storage.
+          </p>
 
-        <!-- Quick Gateway Links -->
-        <div class="flex flex-wrap items-center gap-3 pt-2">
-          <a href="./dashboard.html" class="px-5 py-3 rounded-2xl bg-brand-amber hover:bg-brand-clay text-white font-bold text-xs sm:text-sm shadow-md shadow-brand-amber/20 transition-all flex items-center gap-2">
-            <span>🎬 Launch AI Video Studio</span>
-            <span>➔</span>
-          </a>
-          <a href="./workflows.html" class="px-5 py-3 rounded-2xl bg-brand-dark hover:bg-neutral-800 text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-2">
-            <span>⚙️ View Active Workflows</span>
-          </a>
-          <a href="./games.html" class="px-5 py-3 rounded-2xl bg-white border border-brand-border hover:bg-brand-sand text-brand-dark font-bold text-xs sm:text-sm transition-all flex items-center gap-2">
-            <span>🎮 Try Engagement Games</span>
-          </a>
+          <!-- Quick Gateway Links -->
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="./dashboard.html" class="px-5 py-3 rounded-2xl bg-brand-amber hover:bg-brand-clay text-white font-bold text-xs sm:text-sm shadow-md shadow-brand-amber/20 transition-all flex items-center gap-2 whitespace-nowrap">
+              <span>🎬 Launch AI Video Studio</span>
+              <span aria-hidden="true">➔</span>
+            </a>
+            <a href="./workflows.html" class="px-5 py-3 rounded-2xl bg-brand-dark hover:bg-neutral-800 text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-2 whitespace-nowrap">
+              <span>⚙️ View Active Workflows</span>
+            </a>
+            <a href="./games.html" class="px-5 py-3 rounded-2xl bg-white border border-brand-border hover:bg-brand-sand text-brand-dark font-bold text-xs sm:text-sm transition-all flex items-center gap-2 whitespace-nowrap">
+              <span>🎮 Try Engagement Games</span>
+            </a>
+          </div>
         </div>
+
+        <!-- Right Mini D3 Revenue & Retention Sparkline -->
+        <aside class="lg:col-span-5 bg-brand-card rounded-2xl p-5 border border-brand-border space-y-4" aria-label="Week-over-week customer retention revenue sparkline">
+          <div class="flex flex-wrap items-start justify-between gap-2.5">
+            <div class="min-w-0">
+              <h2 class="font-heading text-sm font-bold text-brand-dark">Retained Revenue · WoW</h2>
+              <p id="sparklineSourceMeta" class="text-[11px] text-brand-muted mt-0.5 tabular-nums">
+                8 weeks · Sector example
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <select
+                id="sparklineTimeRange"
+                onchange="setHeroSparklineRange(this.value)"
+                aria-label="Sparkline time range"
+                class="px-2 py-1 rounded-lg bg-brand-sand hover:bg-white border border-brand-border text-[11px] font-semibold text-brand-dark cursor-pointer tabular-nums transition-colors focus:outline-none focus:ring-2 focus:ring-brand-amber/40"
+              >
+                <option value="4">4w</option>
+                <option value="8" selected>8w</option>
+                <option value="12">12w</option>
+                <option value="24">24w</option>
+              </select>
+              <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-brand-sand border border-brand-border shrink-0" role="group" aria-label="Sparkline metric toggle">
+                <button id="sparklineModeRevenue" type="button" onclick="setHeroSparklineMode('revenue')" aria-pressed="true" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-brand-dark shadow-xs transition-colors whitespace-nowrap">
+                  Revenue
+                </button>
+                <button id="sparklineModeRetention" type="button" onclick="setHeroSparklineMode('retention')" aria-pressed="false" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-brand-muted hover:text-brand-dark transition-colors whitespace-nowrap">
+                  Retention %
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-baseline justify-between gap-2">
+              <div id="sparklinePrimaryValue" class="font-heading text-2xl sm:text-3xl font-extrabold text-brand-dark tracking-tight tabular-nums">
+                $16,180
+              </div>
+              <div id="sparklineWowDelta" class="text-xs font-bold text-emerald-700 tabular-nums">
+                ↑ +9.9% WoW
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <p id="sparklineSecondaryMetric" class="text-xs text-brand-muted tabular-nums truncate">
+                71.2% repeat rate · 49 returning
+              </p>
+              <div class="inline-flex items-center gap-1.5 shrink-0" role="radiogroup" aria-label="Sparkline chart color theme">
+                <button
+                  id="sparklineTheme-amber"
+                  type="button"
+                  role="radio"
+                  aria-checked="true"
+                  aria-label="Amber chart theme"
+                  title="Amber gradient"
+                  onclick="setHeroSparklineTheme('amber')"
+                  class="w-4 h-4 rounded-full bg-amber-500 ring-2 ring-amber-600 ring-offset-2 ring-offset-brand-card transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark"
+                ></button>
+                <button
+                  id="sparklineTheme-emerald"
+                  type="button"
+                  role="radio"
+                  aria-checked="false"
+                  aria-label="Emerald chart theme"
+                  title="Emerald gradient"
+                  onclick="setHeroSparklineTheme('emerald')"
+                  class="w-4 h-4 rounded-full bg-emerald-500 ring-1 ring-black/10 ring-offset-brand-card transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark"
+                ></button>
+                <button
+                  id="sparklineTheme-indigo"
+                  type="button"
+                  role="radio"
+                  aria-checked="false"
+                  aria-label="Indigo chart theme"
+                  title="Indigo gradient"
+                  onclick="setHeroSparklineTheme('indigo')"
+                  class="w-4 h-4 rounded-full bg-indigo-500 ring-1 ring-black/10 ring-offset-brand-card transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark"
+                ></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive D3 v7 Sparkline Canvas -->
+          <div id="heroRetentionSparkline" class="w-full min-h-[104px] select-none"></div>
+
+          <div class="pt-2.5 border-t border-brand-border/70 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[11px] text-brand-muted tabular-nums">
+              <span id="sparklineRangeStart">8w ago</span>
+              <span id="sparklineHoverReadout" class="font-semibold text-brand-dark truncate">Hover to inspect week</span>
+              <span id="sparklineRangeEnd">This wk</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-brand-muted">Weekly retention &amp; revenue breakdown</span>
+              <button
+                id="exportSparklineCsvBtn"
+                type="button"
+                onclick="exportHeroSparklineCsv()"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-brand-sand border border-brand-border text-[11px] font-semibold text-brand-dark transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-amber/40"
+              >
+                <span aria-hidden="true">↓</span>
+                <span>Download CSV</span>
+              </button>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -86,12 +195,12 @@
         </span>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div class="bento-hub-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         
         <!-- Card 1: Dashboard / AI Video -->
-        <a href="./dashboard.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+        <a href="./dashboard.html" class="bento-hub-card group p-5 bg-white rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="w-10 h-10 rounded-xl bg-amber-100 text-brand-clay flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+            <div class="bento-hub-icon w-10 h-10 rounded-xl bg-amber-100 text-brand-clay flex items-center justify-center text-lg font-bold">
               🎬
             </div>
             <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">AI Video Studio</h3>
@@ -99,13 +208,13 @@
               Generate 7–10s promotional video clips in 16:9 widescreen or 9:16 vertical reels with MiniMax and HeyGen engines.
             </p>
           </div>
-          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Open Studio ➔</span>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Open Studio <span class="bento-hub-arrow" aria-hidden="true">➔</span></span>
         </a>
 
         <!-- Card 2: Outbound Dispatch -->
-        <a href="./campaigns.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+        <a href="./campaigns.html" class="bento-hub-card group p-5 bg-white rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+            <div class="bento-hub-icon w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg font-bold">
               📬
             </div>
             <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">Campaign Dispatcher</h3>
@@ -113,27 +222,27 @@
               Send broadcasts with live anti-spam audits (98/100 safe), video embeds, and slow-trickle pacing at 15–20 emails/hour.
             </p>
           </div>
-          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Open Dispatcher ➔</span>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Open Dispatcher <span class="bento-hub-arrow" aria-hidden="true">➔</span></span>
         </a>
 
         <!-- Card 3: Rebooking Automations -->
-        <a href="./workflows.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+        <a href="./workflows.html" class="bento-hub-card group p-5 bg-white rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+            <div class="bento-hub-icon w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold">
               ⚙️
             </div>
             <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">Rebooking Workflows</h3>
             <p class="text-xs text-brand-muted leading-relaxed">
-              4 lifecycle cadences with real-time multi-node execution engine and live Workspace Storage Workspace Storage state persistence.
+              4 lifecycle cadences with real-time multi-node execution engine and live Workspace Storage state persistence.
             </p>
           </div>
-          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Execute Pipelines ➔</span>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Execute Pipelines <span class="bento-hub-arrow" aria-hidden="true">➔</span></span>
         </a>
 
         <!-- Card 4: AI Co-Pilot -->
-        <a href="./copilot.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+        <a href="./copilot.html" class="bento-hub-card group p-5 bg-white rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+            <div class="bento-hub-icon w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg font-bold">
               🤖
             </div>
             <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">AI Co-Pilot (Gemini)</h3>
@@ -141,13 +250,13 @@
               4 specialist agent personas (Growth Strategist, Systems Architect, Copywriter, Retention Coach) with multi-turn chat.
             </p>
           </div>
-          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Consult Co-Pilot ➔</span>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Consult Co-Pilot <span class="bento-hub-arrow" aria-hidden="true">➔</span></span>
         </a>
 
         <!-- Card 5: Orders & Leads -->
-        <a href="./orders.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+        <a href="./orders.html" class="bento-hub-card group p-5 bg-white rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+            <div class="bento-hub-icon w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg font-bold">
               📋
             </div>
             <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">Orders & Leads Hub</h3>
@@ -155,13 +264,13 @@
               Customer check-in ingester, CSV batch importer, phone/email deduplication engine, and honeypot spam protection.
             </p>
           </div>
-          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">View Check-Ins ➔</span>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">View Check-Ins <span class="bento-hub-arrow" aria-hidden="true">➔</span></span>
         </a>
 
         <!-- Card 6: Engagement Games -->
-        <a href="./games.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+        <a href="./games.html" class="bento-hub-card group p-5 bg-white rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+            <div class="bento-hub-icon w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg font-bold">
               🎮
             </div>
             <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">4 Reception Games</h3>
@@ -169,13 +278,13 @@
               Interactive scratch card, mystery box, 3-reel slot machine, and memory match with instant single-use voucher generation.
             </p>
           </div>
-          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Play & Test ➔</span>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Play & Test <span class="bento-hub-arrow" aria-hidden="true">➔</span></span>
         </a>
 
         <!-- Card 7: QR Standee Studio -->
-        <a href="./standee.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+        <a href="./standee.html" class="bento-hub-card group p-5 bg-white rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+            <div class="bento-hub-icon w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">
               📱
             </div>
             <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">In-Store QR Standee</h3>
@@ -183,21 +292,21 @@
               Print-ready 4"x6" and 5"x7" acrylic table tents, window clings, and mirror cards with instant smartphone camera recognition.
             </p>
           </div>
-          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Customize Standee ➔</span>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Customize Standee <span class="bento-hub-arrow" aria-hidden="true">➔</span></span>
         </a>
 
         <!-- Card 8: System Settings -->
-        <a href="./settings.html" class="group p-5 bg-white rounded-2xl border border-brand-border hover:border-brand-amber hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+        <a href="./settings.html" class="bento-hub-card group p-5 bg-white rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="w-10 h-10 rounded-xl bg-neutral-200 text-neutral-800 flex items-center justify-center text-lg font-bold group-hover:scale-110 transition-transform">
+            <div class="bento-hub-icon w-10 h-10 rounded-xl bg-neutral-200 text-neutral-800 flex items-center justify-center text-lg font-bold">
               🔧
             </div>
             <h3 class="font-heading text-base font-bold text-brand-dark group-hover:text-brand-amber transition-colors">Settings & Telemetry</h3>
             <p class="text-xs text-brand-muted leading-relaxed">
-              Workspace Storage Workspace Storage collection health, API endpoints, rate limiter settings, and compliance audit trail inspection.
+              Workspace Storage collection health, API endpoints, rate limiter settings, and compliance audit trail inspection.
             </p>
           </div>
-          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Inspect System ➔</span>
+          <span class="text-xs font-bold text-brand-amber flex items-center gap-1">Inspect System <span class="bento-hub-arrow" aria-hidden="true">➔</span></span>
         </a>
 
       </div>
@@ -205,27 +314,42 @@
 
     <!-- Sector Customizer Preview -->
     <section class="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-brand-border/60 pb-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border/60 pb-4">
         <div>
           <h3 class="font-heading text-lg font-bold text-brand-dark">Active Sector Preset Preview</h3>
-          <p class="text-xs text-brand-muted">Selecting an industry sector instantly propagates templates, vouchers, and copy across all 8 pages.</p>
+          <p class="text-xs text-brand-muted">Switch your business sector here to instantly update templates, vouchers, sparkline curves, and copy across all 8 pages.</p>
         </div>
-        <span id="overviewActivePill" class="text-xs font-bold px-3 py-1 rounded-full bg-brand-sand border border-brand-border text-brand-dark">
-          Active Sector
-        </span>
+        <div class="flex items-center gap-2 shrink-0">
+          <label for="overviewSectorSelect" class="text-xs font-semibold text-brand-muted whitespace-nowrap">Business Sector</label>
+          <select
+            id="overviewSectorSelect"
+            onchange="onCategorySelectChange(this.value)"
+            class="px-3.5 py-2 rounded-xl bg-brand-sand hover:bg-white border border-brand-border text-xs font-bold text-brand-dark cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-amber/40 focus:border-brand-amber"
+            aria-label="Select business sector"
+          >
+            <option value="dental_health">🦷 Dental &amp; Health Clinic</option>
+            <option value="salon_barber">✂️ Hair Salon &amp; Barbershop</option>
+            <option value="cafe_bakery">☕ Specialty Coffee &amp; Bakery</option>
+            <option value="boutique_fitness">🧘 Boutique Fitness &amp; Yoga</option>
+            <option value="auto_detailing">🚗 Auto Detailing &amp; Ceramic Care</option>
+            <option value="real_estate">🏡 Real Estate &amp; Property</option>
+            <option value="tattoo_studio">🖋️ Tattoo &amp; Body Art Studio</option>
+            <option value="general">🛍️ Local Retail &amp; Services</option>
+          </select>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
         <div class="p-3.5 bg-brand-sand/60 rounded-xl border border-brand-border space-y-1">
-          <span class="font-bold text-brand-muted uppercase text-[10px]">Sample Video Title:</span>
+          <span class="font-semibold text-brand-muted text-[11px]">Sample Video Title</span>
           <div id="overviewVideoTitle" class="font-semibold text-brand-dark">Loading...</div>
         </div>
         <div class="p-3.5 bg-brand-sand/60 rounded-xl border border-brand-border space-y-1">
-          <span class="font-bold text-brand-muted uppercase text-[10px]">Standee Offer:</span>
+          <span class="font-semibold text-brand-muted text-[11px]">Standee Offer</span>
           <div id="overviewStandeeOffer" class="font-semibold text-brand-dark">Loading...</div>
         </div>
         <div class="p-3.5 bg-brand-sand/60 rounded-xl border border-brand-border space-y-1">
-          <span class="font-bold text-brand-muted uppercase text-[10px]">Retention Pro-Tip:</span>
+          <span class="font-semibold text-brand-muted text-[11px]">Retention Pro-Tip</span>
           <div id="overviewProTip" class="font-semibold text-brand-muted">Loading...</div>
         </div>
       </div>
@@ -236,32 +360,9 @@
   <!-- Shared Footer Container -->
   <div id="sharedFooterContainer"></div>
 
-  <!-- Shared App Core Script -->
+  <!-- Shared App Core & Overview Sparkline Scripts -->
   <script src="/js/browser-keys.js"></script>
   <script src="./js/app.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      initSharedNav('overview');
-      renderSharedFooter();
-      updateOverviewSectorPreview(getStoredCategory());
-    });
-
-    window.addEventListener('categoryChanged', (e) => {
-      updateOverviewSectorPreview(e.detail.categoryId);
-    });
-
-    function updateOverviewSectorPreview(catId) {
-      const profile = INDUSTRY_PROFILES[catId] || INDUSTRY_PROFILES['dental_health'];
-      const pill = document.getElementById('overviewActivePill');
-      const vTitle = document.getElementById('overviewVideoTitle');
-      const sOffer = document.getElementById('overviewStandeeOffer');
-      const pTip = document.getElementById('overviewProTip');
-
-      if (pill) pill.textContent = `${profile.emoji} ${profile.name}`;
-      if (vTitle) vTitle.textContent = profile.sampleVideoTitle;
-      if (sOffer) sOffer.textContent = profile.sampleRewardHighlight;
-      if (pTip) pTip.textContent = profile.sampleProTip;
-    }
-  </script>
+  <script src="./js/overview.js"></script>
 </body>
 </html>

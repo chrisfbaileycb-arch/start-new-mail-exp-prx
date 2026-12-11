@@ -29,8 +29,12 @@ const dispatcher = new InternalDispatcher({
 
 const APP_SIGNING_SECRET = process.env.APP_SECRET || process.env.OWNER_PASSWORD || '';
 
+const isProductionLike =
+  process.env.NODE_ENV === 'production' || Boolean(process.env.RAILWAY_ENVIRONMENT);
+const ownerPassword = process.env.OWNER_PASSWORD || (isProductionLike ? '' : undefined);
+
 const app = createApp({
-  ownerPassword: process.env.OWNER_PASSWORD || '',
+  ownerPassword,
   verifyGoogleToken: (token) =>
     verifyGoogleIdToken(token, { allowedAudiences: GOOGLE_CLIENT_IDS }),
   n8n: dispatcher,

@@ -199,7 +199,7 @@ export function setGeminiClient(client: GoogleGenAI | null) {
 }
 
 function getGeminiClient(): GoogleGenAI | null {
-  if (process.env.NODE_ENV === 'test' && geminiClient) return geminiClient;
+  if ((process.env.NODE_ENV === 'test' || process.env.VITEST === 'true') && geminiClient) return geminiClient;
   const apiKey = browserKey('gemini');
   return apiKey ? new GoogleGenAI({ apiKey }) : null;
 }

@@ -1,1 +1,0 @@
-[{"transaction_id":"tx-ingest-1","source_pos":"Heartland","business_date":"2024-03-15","timestamp":"2024-03-15T18:00:00.000Z","gross_sales":50,"net_sales":45,"discounts_applied":0,"adjustments":0,"taxes_collected":5,"tips":2,"payment_method":"Credit_Visa","auth_code":"AUTH01","customer_id":"cust-A","modifiers_json":[],"promo_code":"PROMO-123"}]

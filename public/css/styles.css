@@ -165,6 +165,94 @@ html, body {
   50% { transform: scale(1.06); }
 }
 
+/* ── Bento Navigation Hub: Staggered Entry & Smooth Hover ───────────────── */
+@keyframes bentoCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.bento-hub-card {
+  position: relative;
+  animation: bentoCardEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--stagger-index, 0) * 45ms);
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.bento-hub-grid > .bento-hub-card:nth-child(1) { --stagger-index: 0; }
+.bento-hub-grid > .bento-hub-card:nth-child(2) { --stagger-index: 1; }
+.bento-hub-grid > .bento-hub-card:nth-child(3) { --stagger-index: 2; }
+.bento-hub-grid > .bento-hub-card:nth-child(4) { --stagger-index: 3; }
+.bento-hub-grid > .bento-hub-card:nth-child(5) { --stagger-index: 4; }
+.bento-hub-grid > .bento-hub-card:nth-child(6) { --stagger-index: 5; }
+.bento-hub-grid > .bento-hub-card:nth-child(7) { --stagger-index: 6; }
+.bento-hub-grid > .bento-hub-card:nth-child(8) { --stagger-index: 7; }
+
+.bento-hub-card:hover,
+.bento-hub-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--color-brand-amber);
+  box-shadow:
+    0 12px 24px -8px rgba(28, 25, 23, 0.1),
+    0 4px 10px -4px rgba(217, 119, 6, 0.14);
+}
+
+.bento-hub-card:focus-visible {
+  outline: 2px solid var(--color-brand-amber);
+  outline-offset: 2px;
+}
+
+.bento-hub-card:active {
+  transform: translateY(-1px) scale(0.99);
+  transition-duration: 0.1s;
+}
+
+.bento-hub-icon {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bento-hub-card:hover .bento-hub-icon,
+.bento-hub-card:focus-visible .bento-hub-icon {
+  transform: scale(1.08) translateY(-1px);
+}
+
+.bento-hub-arrow {
+  display: inline-block;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bento-hub-card:hover .bento-hub-arrow,
+.bento-hub-card:focus-visible .bento-hub-arrow {
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-hub-card {
+    animation: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    will-change: auto;
+  }
+  .bento-hub-card:hover,
+  .bento-hub-card:focus-visible,
+  .bento-hub-card:active,
+  .bento-hub-card:hover .bento-hub-icon,
+  .bento-hub-card:focus-visible .bento-hub-icon,
+  .bento-hub-card:hover .bento-hub-arrow,
+  .bento-hub-card:focus-visible .bento-hub-arrow {
+    transform: none;
+  }
+}
+
 /* ── Print Media Optimization (In-Store Standee Studio) ─────────────────── */
 @media print {
   body {

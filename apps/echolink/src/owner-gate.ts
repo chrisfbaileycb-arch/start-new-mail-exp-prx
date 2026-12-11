@@ -10,7 +10,7 @@ function sign(value: string, password: string) {
 }
 const page = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EchoLink — Agency Workspace</title><style>body{font:17px system-ui;background:#faf5ef;color:#30261c;margin:0;min-height:100vh;display:grid;place-items:center}main{max-width:430px;padding:36px;margin:24px;background:white;border:1px solid #e8dfd5;border-radius:22px}p{line-height:1.6}input,button{box-sizing:border-box;width:100%;font:inherit;border-radius:10px;padding:13px;margin-top:12px}button{background:#b45309;color:white;border:0;cursor:pointer}label{display:block;margin-top:24px}</style><main><p>CHRIS’S MARKETING STACK</p><h1>EchoLink</h1><p>Your private email marketing and customer retention workspace. Add your own browser-session keys in Settings after unlocking.</p><form action="/owner-login" method="post"><label for="password">Workspace owner password</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="500" required><button>Open workspace</button></form><p>No provider key is included. Sending and generation require a connected provider.</p></main></html>`;
 
-export function makeOwnerGate(password: string) {
+export function makeOwnerGate(password: string): express.Router {
   const router = express.Router();
   router.get('/welcome', (_req, res) => res.set('Cache-Control', 'no-store').type('html').send(page));
   router.post('/owner-login', express.urlencoded({ extended: false, limit: '2kb' }), (req, res) => {

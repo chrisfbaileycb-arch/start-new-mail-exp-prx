@@ -305,7 +305,11 @@ function onCategorySelectChange(newCatId) {
   // Notify page-specific handlers if present
   window.dispatchEvent(new CustomEvent('categoryChanged', { detail: { categoryId: newCatId } }));
 
-  // Update header badges
+  // Update header selector & badges
+  const globalSelect = document.getElementById('globalCategorySelect');
+  if (globalSelect && globalSelect.value !== newCatId) {
+    globalSelect.value = newCatId;
+  }
   const profile = INDUSTRY_PROFILES[newCatId] || INDUSTRY_PROFILES['dental_health'];
   const emojiEl = document.getElementById('headerSectorEmoji');
   const badgeEl = document.getElementById('headerSectorBadge');
